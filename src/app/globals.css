@@ -3,69 +3,52 @@
 @import "shadcn/tailwind.css";
 @import "lenis/dist/lenis.css";
 
-/* Theme is chosen by the inline script in layout.tsx (data-theme on <html>). */
+/* dark: utilities key off data-theme, which <html> carries: the whole site is dark. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /*
  * Tokens follow shadcn naming so ui/ components work unchanged.
- * muted = quiet surface, muted-foreground = secondary text,
- * subtle = tertiary text (dates, labels), signal = the one green accent.
+ * One theme: a near-black graphite ground, a slightly lifted "field" (hero,
+ * header bar, closing call to action) with a thin grid, and one blue accent.
+ * Neutrals lean a touch towards blue. card = tile surface, muted = tags and
+ * bars raised on a tile,
+ * muted-foreground = secondary text, subtle = the dim half of two-tone titles
+ * (large text only), signal = the accent (arrow squares, dots, focus).
  */
 :root {
-  --background: #fafafa;
-  --foreground: #0a0a0a;
-  --card: #ffffff;
-  --card-foreground: #0a0a0a;
-  --popover: #ffffff;
-  --popover-foreground: #0a0a0a;
-  --primary: #0a0a0a;
-  --primary-foreground: #fafafa;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #18181b;
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-  --accent: #f4f4f5;
-  --accent-foreground: #18181b;
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: #e4e4e7;
-  --input: #e4e4e7;
-  --ring: #a1a1aa;
-  --radius: 0.625rem;
-  --subtle: #a1a1aa;
-  --signal: #15803d;
-  /* Hero light rays (read by LightRays via getComputedStyle). */
-  --rays-rgb: 24 24 27;
-  --rays-alpha: 0.16;
-  /* Cursor spotlight (SpotlightBackground). */
-  --spotlight: rgb(24 24 27 / 0.04);
-  color-scheme: light;
-}
-
-[data-theme="dark"] {
-  --background: #0a0a0a;
-  --foreground: #ededed;
-  --card: #111113;
-  --card-foreground: #ededed;
-  --popover: #111113;
-  --popover-foreground: #ededed;
-  --primary: #ededed;
-  --primary-foreground: #0a0a0a;
-  --secondary: #18181b;
-  --secondary-foreground: #ededed;
-  --muted: #18181b;
-  --muted-foreground: #a1a1aa;
-  --accent: #1f1f23;
-  --accent-foreground: #ededed;
+  --background: oklch(0.15 0.012 264);
+  --foreground: oklch(0.975 0.003 264);
+  --card: oklch(0.215 0.015 264);
+  --card-foreground: oklch(0.975 0.003 264);
+  --popover: oklch(0.215 0.015 264);
+  --popover-foreground: oklch(0.975 0.003 264);
+  --primary: oklch(0.975 0.003 264);
+  --primary-foreground: oklch(0.16 0.012 264);
+  --secondary: oklch(0.215 0.015 264);
+  --secondary-foreground: oklch(0.975 0.003 264);
+  /* A step above card, so tags, caption bars and logo tiles show on a card. */
+  --muted: oklch(0.28 0.016 264);
+  --muted-foreground: oklch(0.74 0.012 264);
+  --accent: oklch(0.26 0.016 264);
+  --accent-foreground: oklch(0.975 0.003 264);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: #27272a;
-  --input: #27272a;
-  --ring: #52525b;
-  --subtle: #71717a;
-  --signal: #4ade80;
-  --rays-rgb: 255 255 255;
-  --rays-alpha: 0.6;
-  --spotlight: rgb(255 255 255 / 0.045);
+  --border: oklch(0.29 0.016 264);
+  --input: oklch(0.29 0.016 264);
+  --ring: oklch(0.975 0.003 264);
+  --radius: 0rem;
+  --wrap-max: 90rem;
+  --wrap-pad: 1.25rem;
+  --subtle: oklch(0.58 0.014 264);
+  --signal: oklch(0.62 0.19 250);
+  /* The field runs dark to lighter, left to right, a step above the ground. */
+  --field: oklch(0.17 0.012 264);
+  --field-bright: oklch(0.25 0.018 264);
+  --field-line: rgb(255 255 255 / 0.18);
   color-scheme: dark;
+
+  @media (width >= 40rem) {
+    --wrap-pad: 2rem;
+  }
 }
 
 @theme inline {
@@ -97,10 +80,12 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
+  /* No mono face is loaded: a leftover font-mono class renders in the sans. */
+  --font-mono: var(--font-geist-sans);
+  --font-heading: var(--font-archivo);
   --animate-rise: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-blur-in: blur-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.9s ease-out both;
 
   @keyframes rise {
     from {
@@ -109,24 +94,9 @@
     }
   }
 
-  @keyframes wave {
-    0%,
-    60%,
-    100% {
-      transform: rotate(0deg);
-    }
-    10%,
-    30% {
-      transform: rotate(14deg);
-    }
-    20% {
-      transform: rotate(-8deg);
-    }
-    40% {
-      transform: rotate(-4deg);
-    }
-    50% {
-      transform: rotate(10deg);
+  @keyframes fade-in {
+    from {
+      opacity: 0;
     }
   }
 
@@ -148,13 +118,23 @@
     @apply bg-background text-foreground font-sans;
   }
 
+  [data-theme="dark"] {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
   ::selection {
-    background: color-mix(in srgb, var(--signal) 25%, transparent);
+    background: color-mix(in srgb, var(--signal) 30%, transparent);
   }
 
   :focus-visible {
     outline: 2px solid var(--signal);
     outline-offset: 2px;
+  }
+
+  /* On the field the ring is white, like its text. */
+  .field :focus-visible {
+    outline-color: #ffffff;
   }
 
   button:not(:disabled),
@@ -163,27 +143,234 @@
   }
 }
 
+/* Page column: 1440px at most. The field's plus marks sit on its edges and thirds. */
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--wrap-max);
+  padding-inline: var(--wrap-pad);
+}
+
+/* Names and page titles: wide, black, tight. Size comes from the element. */
+@utility type-display {
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-stretch: 125%;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  line-height: 0.88;
+}
+
+/* Section titles (two-tone). */
+@utility type-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 3.6vw, 3rem);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+/* Small uppercase tags, captions and buttons. */
+@utility type-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
 @layer components {
-  /* Shown when WebGL is unavailable: a soft beam from the top centre. */
-  .rays-fallback {
-    background: radial-gradient(
-      ellipse 60% 70% at 50% -10%,
-      rgb(var(--rays-rgb) / calc(var(--rays-alpha) * 0.5)),
-      transparent 70%
+  /* The field (Field in primitives.tsx). */
+  .field {
+    background: linear-gradient(90deg, var(--field), var(--field-bright));
+    color: #ffffff;
+    /* Buttons stay solid at the field's lighter end. */
+    --muted: oklch(0.33 0.016 264);
+  }
+
+  /*
+   * Its grid, edge to edge: 5 x 5 cells, each drawing a line on its left and
+   * top. The three middle columns are the page column in thirds; the outer
+   * two are the margins beside it. Rows: the header's height, three equal
+   * bands, a foot. So every line runs across the whole field, and the plus
+   * marks sit where the lines cross on the page column.
+   */
+  .field-grid {
+    --third: calc((min(100%, var(--wrap-max)) - 2 * var(--wrap-pad)) / 3);
+
+    display: grid;
+    grid-template-columns: 1fr repeat(3, var(--third)) 1fr;
+    grid-template-rows: 5rem 1fr 1fr 1fr 2rem;
+    animation: field-grid-in 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+  }
+
+  .field-grid > i {
+    position: relative;
+    border-top: 1px solid var(--field-line);
+    border-left: 1px solid var(--field-line);
+  }
+
+  /* The field's own edges are not lines. */
+  .field-grid > i:nth-child(-n + 5) {
+    border-top: 0;
+  }
+
+  .field-grid > i:nth-child(5n + 1) {
+    border-left: 0;
+  }
+
+  /* Frame only: the outer lines and every plus mark stay, the inner lines go (text sits on it). */
+  .field-grid-frame > i:nth-child(5n + 3),
+  .field-grid-frame > i:nth-child(5n + 4) {
+    border-left-color: transparent;
+  }
+
+  .field-grid-frame > i:nth-child(n + 11):nth-child(-n + 20) {
+    border-top-color: transparent;
+  }
+
+  /* The two middle marks on the left edge would sit on the first letters of the text. */
+  .field-grid-frame > i:is(:nth-child(12), :nth-child(17))::before {
+    content: none;
+  }
+
+  /* Narrow screens: the text fills the frame, so only its four corner marks stay. */
+  @media (width < 48rem) {
+    .field-grid-frame
+      > i:not(:nth-child(7), :nth-child(10), :nth-child(22), :nth-child(25))::before {
+      content: none;
+    }
+  }
+
+  /* No mark on the field's edges. */
+  .field-grid > i:nth-child(-n + 5)::before,
+  .field-grid > i:nth-child(5n + 1)::before {
+    content: none;
+  }
+
+  .field-grid > i::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    width: 9px;
+    height: 9px;
+    background:
+      linear-gradient(#ffffff, #ffffff) center / 9px 1px no-repeat,
+      linear-gradient(#ffffff, #ffffff) center / 1px 9px no-repeat;
+    opacity: 0.75;
+  }
+
+  @keyframes field-grid-in {
+    from {
+      clip-path: inset(0 100% 100% 0);
+      opacity: 0;
+    }
+    to {
+      clip-path: inset(-6px);
+    }
+  }
+
+  /*
+   * A link's underline that springs out from the left on hover or keyboard
+   * focus (it overshoots, then settles) and slips away to the right. Goes on
+   * a span around the label; the link around it is the trigger.
+   */
+  .spring-underline {
+    position: relative;
+  }
+
+  .spring-underline::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -0.25em;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.25s ease-in;
+  }
+
+  :is(a, button):is(:hover, :focus-visible) .spring-underline::after {
+    transform: scaleX(1);
+    transform-origin: left;
+    transition-duration: 0.7s;
+    /* Fallback where linear() is unknown: one overshoot. */
+    transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition-timing-function: linear(
+      0,
+      0.009,
+      0.035 2.1%,
+      0.141,
+      0.281 6.7%,
+      0.723 12.9%,
+      0.938 16.7%,
+      1.017,
+      1.077,
+      1.121,
+      1.149 24.3%,
+      1.159,
+      1.163,
+      1.161,
+      1.154 29.9%,
+      1.129 32.8%,
+      1.051 39.6%,
+      1.017 43.1%,
+      0.991,
+      0.977 51%,
+      0.974 53.8%,
+      0.975 57.1%,
+      0.997 69.8%,
+      1.003 76.9%,
+      1.004 83.8%,
+      1
     );
   }
 
-  /* Film grain over the hero. */
-  .grain {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /*
+   * Staff badge on the home hero: it drops in on its strap, swings twice and
+   * hangs. backwards (not both), so a hover can still tilt it afterwards.
+   */
+  .badge-drop {
+    transform-origin: 50% 0;
+    transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: badge-drop 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.6s backwards;
   }
 
-  /* Engineer-paper grid used on project covers. */
-  .bg-grid {
-    background-image:
-      linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
-    background-size: 24px 24px;
+  .badge-drop:has(a:hover) {
+    transform: rotate(2deg);
+  }
+
+  @keyframes badge-drop {
+    0% {
+      transform: translateY(-105%);
+    }
+    55% {
+      transform: translateY(0) rotate(0deg);
+    }
+    70% {
+      transform: rotate(2.5deg);
+    }
+    86% {
+      transform: rotate(-1.2deg);
+    }
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .field-grid,
+    .badge-drop {
+      animation: none;
+      transition: none;
+    }
+
+    .spring-underline::after {
+      transition: none !important;
+    }
   }
 }
 
@@ -199,11 +386,6 @@
 
 .site-header {
   view-transition-name: site-header;
-}
-
-/* A theme switch repaints the nav too: keep it in the page snapshot. */
-html[data-theme-switch] .site-header {
-  view-transition-name: none;
 }
 
 ::view-transition-group(site-header) {
@@ -299,47 +481,6 @@ html[data-slide="back"]::view-transition-new(*) {
   }
 }
 
-/*
- * Theme switch = the sun's day (ThemeToggle sets data-theme-switch and starts a
- * View Transition). Light: daylight spreads from the east, the bottom-right
- * corner. Dark: daylight withdraws into the west, the bottom-left corner,
- * uncovering the night underneath. The radius reaches the opposite top
- * corner; written out (no var()) as custom properties are unreliable inside
- * view-transition pseudos on iOS.
- */
-@keyframes sunrise {
-  from {
-    clip-path: circle(0 at 100% 100%);
-  }
-  to {
-    clip-path: circle(hypot(100vw, 100vh) at 100% 100%);
-  }
-}
-
-@keyframes sunset {
-  from {
-    clip-path: circle(hypot(100vw, 100vh) at 0% 100%);
-  }
-  to {
-    clip-path: circle(0 at 0% 100%);
-  }
-}
-
-html[data-theme-switch]::view-transition-old(root),
-html[data-theme-switch]::view-transition-new(root) {
-  mix-blend-mode: normal;
-  animation: none;
-}
-
-html[data-theme-switch="sunrise"]::view-transition-new(root) {
-  animation: sunrise 900ms cubic-bezier(0.65, 0, 0.35, 1) both;
-}
-
-html[data-theme-switch="sunset"]::view-transition-old(root) {
-  z-index: 1;
-  animation: sunset 900ms cubic-bezier(0.65, 0, 0.35, 1) both;
-}
-
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(*),
   ::view-transition-new(*),
@@ -389,5 +530,106 @@ html[data-theme-switch="sunset"]::view-transition-old(root) {
     translate: none;
     scale: none;
     transition: none;
+  }
+}
+
+/*
+ * Section titles (SectionTitle, .reveal-words): the words come in one after
+ * another instead of the block. The block still waits below (or above) the
+ * screen so the observer fires once it is well inside, then snaps into place
+ * while its words are still invisible. The blur is for mouse devices only: on
+ * phones a filter transition cost half the frame rate while scrolling.
+ */
+.reveal-words[data-reveal="below"] {
+  opacity: 1;
+  translate: 0 72px;
+  scale: none;
+}
+
+.reveal-words[data-reveal="above"] {
+  opacity: 1;
+  translate: 0 -48px;
+  scale: none;
+}
+
+.reveal-words[data-reveal="in"] {
+  transition-duration: 0s;
+}
+
+.reveal-words[data-reveal] .word {
+  display: inline-block;
+  transition-property: opacity, translate, filter;
+  transition-duration: 0s;
+}
+
+.reveal-words[data-reveal="below"] .word,
+.reveal-words[data-reveal="above"] .word {
+  opacity: 0;
+  translate: 0 0.35em;
+}
+
+.reveal-words[data-reveal="in"] .word {
+  transition-duration: 600ms, 800ms, 600ms;
+  transition-timing-function: ease-out, cubic-bezier(0.16, 1, 0.3, 1), ease-out;
+  transition-delay: calc(var(--i) * 45ms);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .reveal-words[data-reveal="below"] .word,
+  .reveal-words[data-reveal="above"] .word {
+    filter: blur(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-words[data-reveal] .word {
+    opacity: 1;
+    translate: none;
+    filter: none;
+    transition: none;
+  }
+}
+
+/*
+ * Picture cards drift a little against the scroll (home page). Scrubbed by
+ * the scroll on purpose, unlike the reveals: it is a continuous offset, not an
+ * entrance. Browsers without scroll-driven animations show them still.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .parallax {
+      animation: parallax linear both;
+      animation-timeline: view();
+    }
+
+    .parallax-reverse {
+      animation-direction: reverse;
+    }
+  }
+}
+
+@keyframes parallax {
+  from {
+    transform: translateY(24px);
+  }
+  to {
+    transform: translateY(-24px);
+  }
+}
+
+/* Capabilities strip on /about: two copies of the list slide left, one list wide. */
+.marquee-track {
+  animation: marquee 36s linear infinite;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
   }
 }

@@ -1,11 +1,11 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { cv } from "../../src/content/cv";
 
 const ROUTES = [
-  { path: "/", heading: /Software engineer building reliable web products/, nav: "Home" },
-  { path: "/projects", heading: "Things I've built", nav: "Projects" },
-  { path: "/about", heading: "Hello, I'm Vu.", nav: "About" },
-  { path: "/cv", heading: cv.profile.name, nav: "CV" },
+  { path: "/", heading: cv.profile.name, nav: "Home" },
+  { path: "/projects", heading: "Projects", nav: "Projects" },
+  { path: "/about", heading: "About", nav: "About" },
+  { path: "/cv", heading: "CV", nav: "CV" },
 ] as const;
 
 function collectConsoleErrors(page: Page): string[] {
@@ -17,14 +17,23 @@ function collectConsoleErrors(page: Page): string[] {
   return errors;
 }
 
-const nav = (page: Page) => page.getByRole("navigation", { name: "Main" });
+// The header has no page links (they live in the menu): the footer's are the ones that slide.
+const nav = (page: Page) => page.getByRole("navigation", { name: "Pages" });
+const openMenu = async (page: Page) => {
+  await page.getByRole("button", { name: "Open menu" }).click();
+  return page.getByRole("dialog", { name: "Menu" });
+};
 
 for (const route of ROUTES) {
-  test(`${route.path} renders without console errors and marks nav active`, async ({ page }) => {
+  test(`${route.path} renders without console errors and the menu marks it current`, async ({
+    page,
+  }) => {
     const errors = collectConsoleErrors(page);
     await page.goto(route.path);
     await expect(page.getByRole("heading", { level: 1, name: route.heading })).toBeVisible();
-    await expect(nav(page).getByRole("link", { name: route.nav })).toHaveAttribute(
+    await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+    const menu = await openMenu(page);
+    await expect(menu.getByRole("link", { name: route.nav, exact: true })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -38,38 +47,19 @@ test("nav links navigate between pages", async ({ page }) => {
   await expect(page).toHaveURL(/\/projects$/);
   await nav(page).getByRole("link", { name: "CV" }).click();
   await expect(page).toHaveURL(/\/cv$/);
-  await expect(nav(page).getByRole("link", { name: "Home" })).not.toHaveAttribute(
+  const menu = await openMenu(page);
+  await expect(menu.getByRole("link", { name: "Home", exact: true })).not.toHaveAttribute(
     "aria-current",
     "page",
   );
 });
 
-test("nav pill slides within the nav after navigating from a scrolled page", async ({ page }) => {
+test("the header shows the name and the menu button, no page links", async ({ page }) => {
   await page.goto("/");
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await page.waitForFunction(() => window.scrollY > 1000);
-  // Record the active pill's viewport top on every frame of the transition.
-  await page.evaluate(() => {
-    const tops: number[] = [];
-    (window as unknown as { __pillTops: number[] }).__pillTops = tops;
-    const start = performance.now();
-    const sample = () => {
-      const pill = document.querySelector("nav[aria-label=Main] a[aria-current=page] > span");
-      if (pill) tops.push(pill.getBoundingClientRect().top);
-      if (performance.now() - start < 1500) requestAnimationFrame(sample);
-    };
-    requestAnimationFrame(sample);
-  });
-  await nav(page).getByRole("link", { name: "About" }).click();
-  await expect(page).toHaveURL(/\/about$/);
-  await page.waitForTimeout(1600);
-  const tops = await page.evaluate(
-    () => (window as unknown as { __pillTops: number[] }).__pillTops,
-  );
-  const navBox = await nav(page).boundingBox();
-  expect(tops.length).toBeGreaterThan(0);
-  // The pill must never leave the fixed nav (it used to spring up from the old scroll offset).
-  expect(Math.max(...tops)).toBeLessThanOrEqual(navBox!.y + navBox!.height);
+  const header = page.locator("header").first();
+  await expect(header.getByRole("link")).toHaveCount(1);
+  await expect(header.getByRole("link", { name: cv.profile.name })).toHaveAttribute("href", "/");
+  await expect(header.getByRole("button", { name: "Open menu" })).toBeVisible();
 });
 
 test.describe("page slides (pages read in nav order)", () => {
@@ -200,7 +190,7 @@ test.describe("page slides (pages read in nav order)", () => {
     await page.goto("/");
     await hydrated(page);
     await nav(page).getByRole("link", { name: "Projects" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Things I've built" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Projects" })).toBeVisible();
     const running = await page.evaluate(() =>
       document
         .getAnimations()
@@ -211,132 +201,365 @@ test.describe("page slides (pages read in nav order)", () => {
   });
 });
 
-test.describe("theme", () => {
-  const html = (page: Page) => page.locator("html");
-
-  /** Counts document.startViewTransition calls (the page-wide theme switch). */
-  const countViewTransitions = (page: Page) =>
-    page.addInitScript(() => {
-      const w = window as unknown as { __switches: number };
-      w.__switches = 0;
-      const original = document.startViewTransition?.bind(document);
-      if (!original) return;
-      document.startViewTransition = ((update: () => void) => {
-        w.__switches += 1;
-        return original(update);
-      }) as typeof document.startViewTransition;
-    });
-  const switches = (page: Page) =>
-    page.evaluate(() => (window as unknown as { __switches: number }).__switches);
-
-  /** Records `<animation>::<pseudo>` names run on the view-transition root. */
-  const recordRootAnimations = (page: Page) =>
-    page.evaluate(() => {
-      const seen: string[] = [];
-      (window as unknown as { __root: string[] }).__root = seen;
-      const sample = () => {
-        for (const a of document.getAnimations()) {
-          const pseudo = (a.effect as KeyframeEffect | null)?.pseudoElement ?? "";
-          const entry = `${(a as CSSAnimation).animationName}${pseudo}`;
-          if (pseudo.endsWith("(root)") && !seen.includes(entry)) seen.push(entry);
-        }
-        requestAnimationFrame(sample);
-      };
-      requestAnimationFrame(sample);
-    });
-  const rootAnimations = (page: Page) =>
-    page.evaluate(() => (window as unknown as { __root: string[] }).__root);
-
-  test("defaults to dark before first paint, even when the OS prefers light", async ({ page }) => {
-    await page.emulateMedia({ colorScheme: "light" });
-    await page.addInitScript(() => {
-      requestAnimationFrame(() => {
-        (window as unknown as { __firstFrameTheme?: string }).__firstFrameTheme =
-          document.documentElement.dataset.theme;
-      });
-    });
+test.describe("home hero", () => {
+  test("names the person, states the role and offers the contact link", async ({ page }) => {
     await page.goto("/");
-    const first = await page.evaluate(
-      () => (window as unknown as { __firstFrameTheme?: string }).__firstFrameTheme,
+    const hero = page.locator("[data-field]").first();
+    await expect(hero.getByRole("heading", { level: 1, name: cv.profile.name })).toBeVisible();
+    await expect(hero.getByText("Software engineer building reliable web products.")).toBeVisible();
+    await expect(hero.getByRole("link", { name: /Let's talk/ })).toHaveAttribute(
+      "href",
+      `mailto:${cv.profile.email}`,
     );
-    expect(first).toBe("dark");
-    await expect(page.getByRole("button", { name: "Theme: dark. Switch to light." })).toBeVisible();
   });
 
-  test("toggles light ↔ dark only and persists across reloads", async ({ page }) => {
+  test("hangs a staff badge that leads to the About page", async ({ page }) => {
     await page.goto("/");
-    await expect(html(page)).toHaveAttribute("data-theme", "dark");
-
-    await page.getByRole("button", { name: /Switch to light/ }).click();
-    await expect(html(page)).toHaveAttribute("data-theme", "light");
-    await expect(page.getByRole("button", { name: "Theme: light. Switch to dark." })).toBeVisible();
-
-    await page.reload();
-    await expect(html(page)).toHaveAttribute("data-theme", "light");
-
-    await page.getByRole("button", { name: /Switch to dark/ }).click();
-    await expect(html(page)).toHaveAttribute("data-theme", "dark");
+    const badge = page
+      .locator("[data-field]")
+      .first()
+      .getByRole("link", { name: `About ${cv.profile.name}` });
+    await expect(badge).toBeVisible();
+    await expect(badge).toContainText(cv.profile.title);
+    await expect(badge).toHaveAttribute("href", "/about");
   });
 
-  test("an old stored 'system' preference falls back to dark", async ({ page }) => {
-    await page.emulateMedia({ colorScheme: "light" });
-    await page.addInitScript(() => localStorage.setItem("theme", "system"));
+  test("the badge stays off phones, where the figure has the field to itself", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/");
-    await expect(html(page)).toHaveAttribute("data-theme", "dark");
+    await expect(page.getByRole("link", { name: `About ${cv.profile.name}` })).toBeHidden();
   });
 
-  test("light rises over the whole page like the sun; dark comes as it sets", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await countViewTransitions(page);
+  test("beside the badge, the contact chip shows the address, not the badge's name and title again", async ({
+    page,
+  }) => {
     await page.goto("/");
-    await expect(html(page)).toHaveClass(/\blenis\b/); // hydrated
-    await recordRootAnimations(page);
-
-    await page.getByRole("button", { name: /Switch to light/ }).click();
-    await expect.poll(() => rootAnimations(page)).toContain("sunrise::view-transition-new(root)");
-    await expect(html(page)).toHaveAttribute("data-theme", "light");
-    await expect(html(page)).not.toHaveAttribute("data-theme-switch");
-
-    await page.getByRole("button", { name: /Switch to dark/ }).click();
-    await expect.poll(() => rootAnimations(page)).toContain("sunset::view-transition-old(root)");
-    await expect(html(page)).toHaveAttribute("data-theme", "dark");
-    await expect(html(page)).not.toHaveAttribute("data-theme-switch");
-    expect(await switches(page)).toBe(2);
+    const chip = page
+      .locator("[data-field]")
+      .first()
+      .getByRole("link", { name: /Let's talk/ });
+    await expect(chip.getByText(cv.profile.email)).toBeVisible();
+    await expect(chip.getByText(cv.profile.title)).toBeHidden();
+    await expect(chip.locator("img")).toBeHidden();
   });
 
-  test("the nav switches with the page (not ahead of it)", async ({ page }) => {
+  test("on phones, with no badge, the contact chip keeps the photo, the name and the title", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/");
-    const header = page.locator("header").first();
-    await expect(header).toHaveCSS("view-transition-name", "site-header");
-    await page.evaluate(() => (document.documentElement.dataset.themeSwitch = "sunrise"));
-    await expect(header).toHaveCSS("view-transition-name", "none");
+    const chip = page
+      .locator("[data-field]")
+      .first()
+      .getByRole("link", { name: /Let's talk/ });
+    await expect(chip.getByText(cv.profile.name)).toBeVisible();
+    await expect(chip.getByText(cv.profile.title)).toBeVisible();
+    await expect(chip.locator("img")).toBeVisible();
+    await expect(chip.getByText(cv.profile.email)).toBeHidden();
+  });
+});
+
+test.describe("hero figure (pixel-art developer)", () => {
+  const figure = (page: Page) =>
+    page
+      .locator("[data-field]")
+      .first()
+      .getByRole("img", { name: "Pixel-art developer typing on a laptop" });
+  /** How many cells of the 64 x 64 picture are painted, and a fingerprint of the canvas. */
+  const painted = (page: Page) =>
+    figure(page)
+      .locator("canvas")
+      .evaluate((canvas: HTMLCanvasElement) => {
+        const cell = canvas.width / 64;
+        const data = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
+        let cells = 0;
+        for (let y = 0; y < 64; y++) {
+          for (let x = 0; x < 64; x++) {
+            const i =
+              (Math.floor((y + 0.5) * cell) * canvas.width + Math.floor((x + 0.5) * cell)) * 4;
+            if (data[i + 3] > 0) cells++;
+          }
+        }
+        return { cells, whole: Number.isInteger(cell), print: canvas.toDataURL() };
+      });
+  const WHOLE = 1700; // every pose fills a little over 1800 cells
+
+  test("is put together pixel by pixel, then keeps moving", async ({ page }) => {
+    // Paused before the page loads: time only moves when the test runs it.
+    await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+    await page.clock.pauseAt(new Date("2026-01-01T00:00:01Z"));
+    await page.goto("/");
+    await expect(async () => {
+      await page.clock.runFor(16);
+      expect(
+        await figure(page)
+          .locator("canvas")
+          .evaluate((c: HTMLCanvasElement) => c.width),
+      ).toBeGreaterThan(64);
+    }).toPass();
+
+    await page.clock.runFor(300);
+    const early = await painted(page);
+    expect(early.whole).toBe(true);
+    expect(early.cells).toBeGreaterThan(0);
+    expect(early.cells).toBeLessThan(WHOLE / 2);
+
+    await page.clock.runFor(700);
+    const later = (await painted(page)).cells;
+    expect(later).toBeGreaterThan(early.cells);
+    expect(later).toBeLessThan(WHOLE);
+
+    await page.clock.runFor(1200);
+    const whole = await painted(page);
+    expect(whole.cells).toBeGreaterThan(WHOLE);
+    await page.clock.runFor(600);
+    expect((await painted(page)).print).not.toBe(whole.print);
   });
 
-  test("switches instantly under prefers-reduced-motion", async ({ page }) => {
+  test("plays the intro on the first visit only: back from another page it is whole at once", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+    await expect
+      .poll(async () => (await painted(page)).cells, { timeout: 8_000 })
+      .toBeGreaterThan(WHOLE);
+
+    await nav(page).getByRole("link", { name: "About" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "About" })).toBeVisible();
+    await page.locator("header").first().getByRole("link", { name: cv.profile.name }).click();
+    await expect(page.getByRole("heading", { level: 1, name: cv.profile.name })).toBeVisible();
+
+    // The first thing it paints is the whole figure, not scattered pixels.
+    await expect.poll(async () => (await painted(page)).cells).toBeGreaterThan(0);
+    expect((await painted(page)).cells).toBeGreaterThan(WHOLE);
+  });
+
+  test("under reduced motion it is whole at once and stays still", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await countViewTransitions(page);
     await page.goto("/");
-    await page.getByRole("button", { name: /Switch to light/ }).click();
-    await expect(html(page)).toHaveAttribute("data-theme", "light");
-    expect(await switches(page)).toBe(0);
-    await expect(page.locator('[data-theme-icon="sun"]')).toHaveCSS("transition-property", "none");
+    await expect.poll(async () => (await painted(page)).cells).toBeGreaterThan(WHOLE);
+    const first = await painted(page);
+    await page.waitForTimeout(700);
+    expect((await painted(page)).print).toBe(first.print);
   });
 
-  test("the toggle icon sets and rises with the theme", async ({ page }) => {
+  for (const size of [
+    { width: 1440, height: 900 },
+    { width: 1024, height: 768 },
+    { width: 375, height: 667 },
+  ]) {
+    test(`stands clear of the name and the contact chip at ${size.width}x${size.height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/");
+      const hero = page.locator("[data-field]").first();
+      const canvas = (await figure(page).locator("canvas").boundingBox())!;
+      const name = (await hero.getByRole("heading", { level: 1 }).boundingBox())!;
+      const chip = (await hero.getByRole("link", { name: /Let's talk/ }).boundingBox())!;
+      expect(canvas.width).toBeGreaterThan(190);
+      expect(canvas.y).toBeGreaterThanOrEqual(80); // below the header bar
+      expect(canvas.y + canvas.height).toBeLessThanOrEqual(name.y + 1);
+      expect(canvas.y + canvas.height).toBeLessThanOrEqual(chip.y + 1);
+    });
+  }
+});
+
+test.describe("links that underline on hover do it with a spring", () => {
+  const line = (link: Locator) =>
+    link.locator(".spring-underline").evaluate((el) => {
+      const style = getComputedStyle(el, "::after");
+      return { scale: new DOMMatrix(style.transform).a, easing: style.transitionTimingFunction };
+    });
+
+  /** Hovers the link: its line starts at nothing, overshoots, settles, and goes again on leaving. */
+  async function expectSpring(page: Page, link: Locator): Promise<void> {
+    await link.scrollIntoViewIfNeeded();
+    expect((await line(link)).scale).toBe(0);
+    await link.hover();
+    expect((await line(link)).easing).toContain("linear(");
+    let peak = 0;
+    await expect
+      .poll(async () => {
+        const { scale } = await line(link);
+        peak = Math.max(peak, scale);
+        return scale;
+      })
+      .toBeCloseTo(1, 2);
+    expect(peak).toBeGreaterThanOrEqual(1);
+    await expect(link).toHaveCSS("text-decoration-line", "none");
+    await page.mouse.move(0, 0);
+    await expect.poll(async () => (await line(link)).scale).toBe(0);
+  }
+
+  test("footer page links and the footer's email", async ({ page }) => {
     await page.goto("/");
-    const opacity = (name: string) =>
-      page.locator(`[data-theme-icon="${name}"]`).evaluate((el) => getComputedStyle(el).opacity);
-    await expect.poll(() => opacity("moon")).toBe("1");
-    await page.getByRole("button", { name: /Switch to light/ }).click();
-    await expect.poll(() => opacity("sun")).toBe("1");
-    await expect.poll(() => opacity("moon")).toBe("0");
+    await expectSpring(page, nav(page).getByRole("link", { name: "About" }));
+    await expectSpring(
+      page,
+      page.locator("footer").getByRole("link", { name: cv.profile.email, exact: true }),
+    );
   });
 
-  test("/cv follows the site theme (not a white sheet)", async ({ page }) => {
-    await page.goto("/cv");
-    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bg).toBe("rgb(10, 10, 10)");
+  test("the profile links of the closing call to action", async ({ page }) => {
+    await page.goto("/");
+    const cta = page.getByRole("region", { name: "Let's build something." });
+    await expectSpring(page, cta.getByRole("link", { name: "GitHub" }));
   });
+
+  test("the company name on the timeline", async ({ page }) => {
+    await page.goto("/about");
+    await expectSpring(page, page.getByRole("link", { name: cv.experience[0].company }).first());
+  });
+
+  test("the contact links in the menu", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+    const menu = await openMenu(page);
+    await expect(menu.getByRole("link", { name: "Download CV" })).toBeVisible();
+    for (const name of [cv.profile.email, "GitHub", "LinkedIn", "Download CV"]) {
+      await expect(menu.getByRole("link", { name }).locator(".spring-underline")).toHaveCount(1);
+    }
+    await expectSpring(page, menu.getByRole("link", { name: "GitHub" }));
+  });
+});
+
+test.describe("header", () => {
+  const header = (page: Page) => page.locator("header").first();
+
+  test("is bare at the top of every page, so it takes the page's own ground", async ({ page }) => {
+    for (const route of ROUTES) {
+      await page.goto(route.path);
+      await expect(header(page)).toHaveCSS("position", "fixed");
+      await expect(header(page)).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(header(page)).toHaveCSS("border-bottom-width", "0px");
+    }
+  });
+
+  test("slides away on the way down and comes back on the way up", async ({ page }) => {
+    await page.goto("/projects");
+    await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+    await page.mouse.move(600, 400);
+    await page.mouse.wheel(0, 1200);
+    await expect(header(page)).toHaveAttribute("data-hidden", "");
+    await expect(header(page)).not.toBeInViewport();
+
+    await page.mouse.wheel(0, -200);
+    await expect(header(page)).not.toHaveAttribute("data-hidden");
+    await expect(header(page)).toBeInViewport();
+    // Away from the top it needs its own ground to stay readable over the page.
+    await expect(header(page)).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(header(page).getByRole("link", { name: cv.profile.name })).toBeVisible();
+  });
+
+  test("hides on every page, also after its own link brought the visitor there", async ({
+    page,
+  }) => {
+    await page.goto("/projects");
+    await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+    await header(page).getByRole("link", { name: cv.profile.name }).click();
+    await expect(page.getByRole("heading", { level: 1, name: cv.profile.name })).toBeVisible();
+    await page.mouse.move(600, 400);
+    await page.mouse.wheel(0, 1200);
+    await expect(header(page)).toHaveAttribute("data-hidden", "");
+    await expect(header(page)).not.toBeInViewport();
+  });
+
+  test("keyboard focus brings a hidden bar back", async ({ page }) => {
+    await page.goto("/projects");
+    await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+    await page.mouse.move(600, 400);
+    await page.mouse.wheel(0, 1200);
+    await expect(header(page)).toHaveAttribute("data-hidden", "");
+    await header(page).getByRole("link", { name: cv.profile.name }).focus();
+    await expect(header(page)).toBeInViewport();
+  });
+});
+
+test.describe("menu", () => {
+  const button = (page: Page) => page.getByRole("button", { name: "Open menu" });
+  const menu = (page: Page) => page.getByRole("dialog", { name: "Menu" });
+  const hydrated = (page: Page) => expect(page.locator("html")).toHaveClass(/\blenis\b/);
+
+  test("opens from the keyboard, closes on Escape and gives focus back", async ({ page }) => {
+    await page.goto("/about");
+    await hydrated(page);
+    await button(page).focus();
+    await page.keyboard.press("Enter");
+    await expect(menu(page)).toBeVisible();
+    await expect(menu(page).getByRole("link", { name: "Download CV" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu(page)).toBeHidden();
+    await expect(button(page)).toBeFocused();
+  });
+
+  test("a page link changes the page and closes the menu", async ({ page }) => {
+    await page.goto("/");
+    await hydrated(page);
+    await button(page).click();
+    await menu(page)
+      .getByRole("navigation", { name: "Menu" })
+      .getByRole("link", { name: "Projects" })
+      .click();
+    await expect(page).toHaveURL(/\/projects$/);
+    await expect(menu(page)).toBeHidden();
+    await expect(page.getByRole("heading", { level: 1, name: "Projects" })).toBeVisible();
+  });
+
+  test("the page behind does not scroll while the menu is open", async ({ page }) => {
+    await page.goto("/");
+    await hydrated(page);
+    await button(page).click();
+    await expect(menu(page)).toBeVisible();
+    await page.mouse.move(640, 360);
+    await page.mouse.wheel(0, 1500);
+    await page.waitForTimeout(600); // longer than Lenis takes to settle a wheel step
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
+  test("fits a 375px screen", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/");
+    await hydrated(page);
+    await button(page).click();
+    await expect(menu(page)).toBeVisible();
+    const overflow = await menu(page).evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("home still shows the name, the links and the numbers", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: cv.profile.name })).toBeVisible();
+    await expect(page.getByRole("link", { name: cv.profile.email, exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Things I've shipped" })).toBeVisible();
+    const numbers = page.locator("dl").first();
+    await expect(numbers).toContainText("5+");
+    await expect(numbers).toContainText("Years of experience");
+    await expect(numbers.locator(".reveal").first()).toHaveCSS("opacity", "1");
+  });
+
+  test("the hero figure is a static picture", async ({ page }) => {
+    await page.goto("/");
+    const figure = page.getByRole("img", { name: "Pixel-art developer typing on a laptop" });
+    await expect(figure.locator("svg")).toBeVisible();
+    expect(await figure.locator("svg path").count()).toBeGreaterThan(10);
+  });
+});
+
+test("project photos are decorative: the card is named by its project", async ({ page }) => {
+  await page.goto("/projects");
+  for (const project of cv.projects) {
+    const card = page.locator(`#${project.slug}`);
+    await expect(card.getByRole("heading", { level: 2, name: project.name })).toBeVisible();
+    if (project.image) await expect(card.locator("img")).toHaveAttribute("alt", "");
+  }
+  await expect(page.locator("main")).toContainText("illustrative stock images");
 });
 
 test.describe("CV page", () => {
@@ -366,6 +589,24 @@ test.describe("CV page", () => {
     await expect(page.locator("main").getByRole("link", { name: "Portfolio" })).toHaveCount(0);
   });
 
+  test("puts the download first and shows where each profile link leads", async ({ page }) => {
+    await page.goto("/cv");
+    const main = page.getByRole("main");
+    const download = main.getByRole("link", { name: "Download PDF" });
+    const email = main.getByRole("link", { name: cv.profile.email }).first();
+    const [downloadBox, emailBox] = [await download.boundingBox(), await email.boundingBox()];
+    expect(downloadBox!.y).toBeLessThan(emailBox!.y);
+    // The tile's value is the address, not the label said twice.
+    await expect(main.getByRole("link", { name: /^github\.com\/\S+$/ })).toHaveAttribute(
+      "href",
+      cv.profile.github,
+    );
+    await expect(main.getByRole("link", { name: /^linkedin\.com\/\S+$/ })).toHaveAttribute(
+      "href",
+      cv.profile.linkedin,
+    );
+  });
+
   test("Download PDF serves the generated PDF", async ({ page, request }) => {
     await page.goto("/cv");
     const [download] = await Promise.all([
@@ -392,6 +633,85 @@ test("home project cards jump to that project on /projects", async ({ page }) =>
   await expect(page.locator(`#${target.slug}`)).toBeInViewport();
 });
 
+for (const size of [
+  { width: 1440, height: 900 },
+  { width: 375, height: 812 },
+]) {
+  test(`a jump to a project lands its title clear of the header bar at ${size.width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+    const [target] = cv.projects;
+    const card = page.getByRole("link", { name: target.name }).last();
+    await card.scrollIntoViewIfNeeded();
+    await card.click();
+    await expect(page).toHaveURL(new RegExp(`/projects#${target.slug}$`));
+    const title = page.locator(`#${target.slug} h2`);
+    await expect(title).toBeInViewport();
+    // Wait for the jump to settle (it scrolls up the page, which brings the bar back).
+    let last = -1;
+    await expect
+      .poll(async () => {
+        const y = await page.evaluate(() => window.scrollY);
+        const settled = y === last;
+        last = y;
+        return settled;
+      })
+      .toBe(true);
+    const header = page.locator("header").first();
+    await expect.poll(async () => (await header.boundingBox())!.y).toBe(0); // the bar has slid back in
+    const bar = (await header.boundingBox())!;
+    const heading = (await title.boundingBox())!;
+    expect(heading.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+  });
+}
+
+test("the header bar has its ground when a page loads already scrolled", async ({ page }) => {
+  await page.goto(`/projects#${cv.projects[2].slug}`);
+  await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+  await expect(page.locator("header").first()).toHaveAttribute("data-floating", "");
+  await expect(page.locator("header").first()).not.toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
+});
+
+test("no id is used twice in the document, even with earlier pages kept by the router", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+  for (const route of ROUTES.slice(1)) {
+    await nav(page).getByRole("link", { name: route.nav }).click();
+    await expect(page.getByRole("heading", { level: 1, name: route.heading })).toBeVisible();
+  }
+  const duplicates = await page.evaluate(() => {
+    const ids = [...document.querySelectorAll("[id]")].map((el) => el.id);
+    return [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+  });
+  expect(duplicates).toEqual([]);
+});
+
+for (const width of [1440, 375]) {
+  test(`under reduced motion every capability on About is readable at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/about");
+    const items = page.getByRole("list", { name: "What I do" }).getByRole("listitem");
+    await expect(items).toHaveCount(cv.capabilities.length);
+    for (const item of await items.all()) {
+      const box = (await item.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+    }
+  });
+}
+
 test("projects page shows full details without toggles", async ({ page }) => {
   await page.goto("/projects");
   for (const project of cv.projects) {
@@ -402,8 +722,12 @@ test("projects page shows full details without toggles", async ({ page }) => {
 
 test("email links use mailto", async ({ page }) => {
   await page.goto("/");
-  const mail = page.getByRole("link", { name: cv.profile.email });
-  await expect(mail).toHaveAttribute("href", `mailto:${cv.profile.email}`);
+  // The hero chip (wide screens) and the footer both print the address.
+  const mails = page.getByRole("link", { name: cv.profile.email });
+  await expect(mails).not.toHaveCount(0);
+  for (const mail of await mails.all()) {
+    await expect(mail).toHaveAttribute("href", `mailto:${cv.profile.email}`);
+  }
 });
 
 test("experience timeline shows roles with LinkedIn-style dates", async ({ page }) => {
@@ -426,22 +750,6 @@ test.describe("smooth scroll", () => {
     await page.keyboard.press("Tab");
     await page.keyboard.press("Enter");
     await expect(page.locator("#content")).toBeFocused();
-  });
-});
-
-test.describe("hero light rays", () => {
-  const rays = (page: Page) => page.locator("[data-rays]").first();
-
-  test("render with WebGL and are hidden from assistive tech", async ({ page }) => {
-    await page.goto("/");
-    await expect(rays(page)).toHaveAttribute("aria-hidden", "true");
-    await expect(rays(page)).toHaveAttribute("data-rays", /webgl|fallback/);
-  });
-
-  test("are static under reduced motion", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
-    await expect(rays(page)).toHaveAttribute("data-rays", /static|fallback/);
   });
 });
 
@@ -485,6 +793,8 @@ test.describe("stack physics", () => {
   });
 
   test("a chip can be dragged with the mouse", async ({ page }) => {
+    // The pile needs 9 to 17 seconds to come to rest (measured on the production build).
+    test.setTimeout(75_000);
     await enterPhysics(page);
     // Let the pile (and the page) come to rest so the chip stays under the cursor.
     const state = () =>
@@ -499,7 +809,7 @@ test.describe("stack physics", () => {
       const before = await state();
       await page.waitForTimeout(400);
       expect(await state()).toBe(before);
-    }).toPass(MATTER_LOAD);
+    }).toPass({ timeout: 40_000 });
     const chip = await box(page)
       .locator("[data-chip]")
       .evaluateAll((els) => {
@@ -541,6 +851,13 @@ test.describe("stack physics", () => {
     for (const name of ["React", "NestJS", "PostgreSQL", "Docker"]) {
       await expect(box(page)).toContainText(name);
     }
+    // Nothing to drag and no button in the static list: the hint stays away.
+    await expect(page.getByText(/Drag the chips around/)).toHaveCount(0);
+  });
+
+  test("the drag hint shows with the physics", async ({ page }) => {
+    await enterPhysics(page);
+    await expect(page.getByText(/Drag the chips around/)).toBeVisible();
   });
 });
 

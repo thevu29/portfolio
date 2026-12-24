@@ -1,14 +1,8 @@
 "use client";
 
-import { MotionConfig } from "motion/react";
 import { usePathname } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect } from "react";
 import { revealDelay } from "@/lib/motion";
-
-export function MotionProvider({ children }: { children: ReactNode }) {
-  // Respect OS "reduce motion": transforms are dropped, opacity fades stay.
-  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
-}
 
 /**
  * Drives every `.reveal` block on the page (CSS in globals.css): a block that

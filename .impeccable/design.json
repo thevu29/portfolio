@@ -1,0 +1,552 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-24T00:00:00.000Z",
+  "title": "Design System: Nguyen The Vu — Portfolio",
+  "extensions": {
+    "colorMeta": {
+      "graphite-ground": {
+        "role": "neutral",
+        "displayName": "Graphite Ground",
+        "canonical": "oklch(0.15 0.012 264)",
+        "tonalRamp": [
+          "#080b11",
+          "#1e2229",
+          "#373b42",
+          "#51555d",
+          "#6d727a",
+          "#8b8f98",
+          "#b9bec7",
+          "#eaeff8"
+        ]
+      },
+      "field-deep": {
+        "role": "neutral",
+        "displayName": "Field Deep",
+        "canonical": "oklch(0.17 0.012 264)",
+        "tonalRamp": [
+          "#080b11",
+          "#1e2229",
+          "#373b42",
+          "#51555d",
+          "#6d727a",
+          "#8b8f98",
+          "#b9bec7",
+          "#eaeff8"
+        ]
+      },
+      "field-lift": {
+        "role": "neutral",
+        "displayName": "Field Lift",
+        "canonical": "oklch(0.25 0.018 264)",
+        "tonalRamp": [
+          "#080b11",
+          "#1e2229",
+          "#373b42",
+          "#51555d",
+          "#6d727a",
+          "#8b8f98",
+          "#b9bec7",
+          "#eaeff8"
+        ]
+      },
+      "tile-graphite": {
+        "role": "neutral",
+        "displayName": "Tile Graphite",
+        "canonical": "oklch(0.215 0.015 264)",
+        "tonalRamp": [
+          "#080b11",
+          "#1e2229",
+          "#373b42",
+          "#51555d",
+          "#6d727a",
+          "#8b8f98",
+          "#b9bec7",
+          "#eaeff8"
+        ]
+      },
+      "tag-graphite": {
+        "role": "neutral",
+        "displayName": "Tag Graphite",
+        "canonical": "oklch(0.28 0.016 264)",
+        "tonalRamp": [
+          "#080b11",
+          "#1e2229",
+          "#373b42",
+          "#51555d",
+          "#6d727a",
+          "#8b8f98",
+          "#b9bec7",
+          "#eaeff8"
+        ]
+      },
+      "tag-graphite-on-field": {
+        "role": "neutral",
+        "displayName": "Tag Graphite (on the field)",
+        "canonical": "oklch(0.33 0.016 264)",
+        "tonalRamp": [
+          "#080b11",
+          "#1e2229",
+          "#373b42",
+          "#51555d",
+          "#6d727a",
+          "#8b8f98",
+          "#b9bec7",
+          "#eaeff8"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(0.29 0.016 264)",
+        "tonalRamp": [
+          "#080b11",
+          "#1e2229",
+          "#373b42",
+          "#51555d",
+          "#6d727a",
+          "#8b8f98",
+          "#b9bec7",
+          "#eaeff8"
+        ]
+      },
+      "paper-ink": {
+        "role": "neutral",
+        "displayName": "Paper Ink",
+        "canonical": "oklch(0.975 0.003 264)",
+        "tonalRamp": [
+          "#080b11",
+          "#1e2229",
+          "#373b42",
+          "#51555d",
+          "#6d727a",
+          "#8b8f98",
+          "#b9bec7",
+          "#eaeff8"
+        ]
+      },
+      "field-white": {
+        "role": "neutral",
+        "displayName": "Field White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#080b11",
+          "#1e2229",
+          "#373b42",
+          "#51555d",
+          "#6d727a",
+          "#8b8f98",
+          "#b9bec7",
+          "#eaeff8"
+        ]
+      },
+      "quiet-ink": {
+        "role": "neutral",
+        "displayName": "Quiet Ink",
+        "canonical": "oklch(0.74 0.012 264)",
+        "tonalRamp": [
+          "#080b11",
+          "#1e2229",
+          "#373b42",
+          "#51555d",
+          "#6d727a",
+          "#8b8f98",
+          "#b9bec7",
+          "#eaeff8"
+        ]
+      },
+      "dim-title": {
+        "role": "neutral",
+        "displayName": "Dim Title",
+        "canonical": "oklch(0.58 0.014 264)",
+        "tonalRamp": [
+          "#080b11",
+          "#1e2229",
+          "#373b42",
+          "#51555d",
+          "#6d727a",
+          "#8b8f98",
+          "#b9bec7",
+          "#eaeff8"
+        ]
+      },
+      "signal-blue": {
+        "role": "primary",
+        "displayName": "Signal Blue",
+        "canonical": "oklch(0.62 0.19 250)",
+        "tonalRamp": [
+          "#00072f",
+          "#00214a",
+          "#003297",
+          "#0052b8",
+          "#0072da",
+          "#0092fd",
+          "#91c3f6",
+          "#e0f1ff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The h1: hero name, inner page titles, the closing call to action, menu items, the number and word of a typographic poster. Uppercase; size set per element."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Two-tone section titles, project names, marquee words. Uppercase."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Skill group names and company names. Uppercase."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "The number in a stat tile."
+      },
+      "body-lead": {
+        "displayName": "Body lead",
+        "purpose": "Intros and summaries, capped at 65ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Bullets and descriptions, usually in Quiet Ink."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase tags, captions, button text, indexes."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-rest",
+        "value": "0 18px 40px -24px rgb(0 0 0 / 0.45)",
+        "purpose": "A picture card on the ground."
+      },
+      {
+        "name": "card-lifted",
+        "value": "0 28px 50px -24px rgb(0 0 0 / 0.55)",
+        "purpose": "The same card on hover, over 500ms."
+      },
+      {
+        "name": "badge",
+        "value": "0 24px 50px -20px rgb(0 0 0 / 0.7)",
+        "purpose": "The staff badge hanging over the field."
+      },
+      {
+        "name": "physics-chip",
+        "value": "Tailwind shadow-sm at rest; shadow-xl with a 2px white ring at 70% while held",
+        "purpose": "A draggable chip in the About stack box."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-entrance",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Rise, letter blur-in, badge drop."
+      },
+      {
+        "name": "ease-reveal",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Scroll reveal translate and scale, field grid draw-in."
+      },
+      {
+        "name": "ease-slide",
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "Page slides and the menu wipe."
+      },
+      {
+        "name": "duration-rise",
+        "value": "0.5s",
+        "purpose": "Above-the-fold rise of 8px."
+      },
+      {
+        "name": "duration-blur-in",
+        "value": "0.8s",
+        "purpose": "Display letters blurring in."
+      },
+      {
+        "name": "stagger",
+        "value": "60ms",
+        "purpose": "Step between sequenced entrances."
+      },
+      {
+        "name": "duration-reveal",
+        "value": "700ms opacity, 1000ms translate and scale",
+        "purpose": "Scroll reveal, timed and never scrubbed."
+      },
+      {
+        "name": "reveal-stagger",
+        "value": "90ms, at most 4 steps",
+        "purpose": "Blocks revealed in one batch."
+      },
+      {
+        "name": "word-stagger",
+        "value": "45ms",
+        "purpose": "Words of a section title."
+      },
+      {
+        "name": "duration-page-slide",
+        "value": "500ms over 160px",
+        "purpose": "Page slide; old page fades out in 160ms, new fades in over 280ms after it."
+      },
+      {
+        "name": "duration-menu",
+        "value": "500ms",
+        "purpose": "Menu clip-path wipe from the top."
+      },
+      {
+        "name": "duration-grid-in",
+        "value": "1.2s after 0.4s",
+        "purpose": "Field grid drawing in from the top-left."
+      },
+      {
+        "name": "duration-badge-drop",
+        "value": "1.5s after 0.6s",
+        "purpose": "Badge drops on its strap and swings twice."
+      },
+      {
+        "name": "parallax",
+        "value": "24px either way, scroll-scrubbed",
+        "purpose": "Picture cards on Home."
+      },
+      {
+        "name": "marquee",
+        "value": "36s linear infinite",
+        "purpose": "Capabilities strip on About."
+      },
+      {
+        "name": "duration-fade-in",
+        "value": "0.9s ease-out",
+        "purpose": "The ghosted given name behind the figure."
+      },
+      {
+        "name": "ease-swing",
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "purpose": "Staff badge hover tilt (0.6s); fallback easing of the spring underline where linear() is unknown."
+      },
+      {
+        "name": "duration-hover",
+        "value": "300ms",
+        "purpose": "Colour swaps, arrow nudges, header bar slide, text toggle."
+      },
+      {
+        "name": "spring-underline-in",
+        "value": "0.7s, linear() spring from the left, peak about 1.16",
+        "purpose": "A text link's 1px underline on hover or keyboard focus."
+      },
+      {
+        "name": "spring-underline-out",
+        "value": "0.25s ease-in, to the right",
+        "purpose": "The same underline leaving."
+      },
+      {
+        "name": "menu-row-stagger",
+        "value": "60ms after 200ms",
+        "purpose": "Page links rising in when the menu opens."
+      },
+      {
+        "name": "figure-intro",
+        "value": "1.8s (last pixel at 1.65s), once per page load",
+        "purpose": "The hero's pixel figure put together pixel by pixel, slowly then in a rush."
+      },
+      {
+        "name": "figure-loop",
+        "value": "12s; keystroke 90 to 120ms, blink 130ms every 3.7s",
+        "purpose": "The figure's idle loop: typing, looks, raised brows, a grin."
+      },
+      {
+        "name": "counter",
+        "value": "800ms ease-out cubic, once in view",
+        "purpose": "The number of a stat tile counting up."
+      },
+      {
+        "name": "cover-hover",
+        "value": "700ms ease-out, scale 1.03",
+        "purpose": "A cover photo while its card is hovered."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "40rem"
+      },
+      {
+        "name": "md",
+        "value": "48rem"
+      },
+      {
+        "name": "lg",
+        "value": "64rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Arrow Button",
+      "kind": "button",
+      "refersTo": "arrow-button",
+      "description": "The site's button: a label that ends in an accent arrow square.",
+      "html": "<a class=\"ds-arrow-btn\" href=\"#\">All projects<span class=\"ds-arrow-sq\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"square\"><path d=\"M7 17 17 7M8 7h9v9\"/></svg></span></a>",
+      "css": ".ds-arrow-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: 2.75rem; padding: 0 0.375rem 0 1rem; background: var(--muted, #252931); color: var(--foreground, #f6f7f9); border-left: 2px solid var(--signal, #0088f2); font: 500 0.75rem/1.2 var(--font-geist-sans, sans-serif); letter-spacing: 0.02em; text-transform: uppercase; text-decoration: none; transition: background-color 300ms, color 300ms; } .ds-arrow-btn:hover { background: var(--foreground, #f6f7f9); color: var(--background, #090b10); } .ds-arrow-btn:focus-visible { outline: 2px solid var(--signal, #0088f2); outline-offset: 2px; } .ds-arrow-btn:active { background: var(--foreground, #f6f7f9); color: var(--background, #090b10); } .ds-arrow-sq { display: flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; background: var(--signal, #0088f2); color: #fff; overflow: hidden; } .ds-arrow-sq svg { transition: transform 300ms; } .ds-arrow-btn:hover .ds-arrow-sq svg { transform: translate(2px, -2px); }"
+    },
+    {
+      "name": "Arrow Button (primary)",
+      "kind": "button",
+      "refersTo": "arrow-button-primary",
+      "description": "The primary action of a band (Email me in the closing call to action, Download PDF at the head of the CV), inverted to Paper Ink. A download holds a download mark, which stays still on hover.",
+      "html": "<a class=\"ds-arrow-btn-primary\" href=\"#\">Download PDF<span class=\"ds-arrow-sq-p\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"square\"><path d=\"M12 4v11M7 11l5 5 5-5M5 20h14\"/></svg></span></a>",
+      "css": ".ds-arrow-btn-primary { display: inline-flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: 2.75rem; padding: 0 0.375rem 0 1rem; background: var(--foreground, #f6f7f9); color: var(--background, #090b10); border-left: 2px solid var(--signal, #0088f2); font: 500 0.75rem/1.2 var(--font-geist-sans, sans-serif); letter-spacing: 0.02em; text-transform: uppercase; text-decoration: none; transition: background-color 300ms, color 300ms; } .ds-arrow-btn-primary:hover { background: var(--background, #090b10); color: var(--foreground, #f6f7f9); } .ds-arrow-btn-primary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; } .ds-arrow-btn-primary:active { background: var(--background, #090b10); color: var(--foreground, #f6f7f9); } .ds-arrow-sq-p { display: flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; background: var(--signal, #0088f2); color: #fff; }"
+    },
+    {
+      "name": "Tech Chips",
+      "kind": "chip",
+      "refersTo": "tech-chip",
+      "description": "Small square tags listing a stack; no border, no hover.",
+      "html": "<ul class=\"ds-chips\"><li class=\"ds-chip\">React</li><li class=\"ds-chip\">Next.js</li><li class=\"ds-chip\">NestJS</li><li class=\"ds-chip\">PostgreSQL</li></ul>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 0.375rem; list-style: none; margin: 0; padding: 0; } .ds-chip { background: var(--muted, #252931); color: var(--foreground, #f6f7f9); padding: 0.375rem 0.625rem; font: 500 0.75rem/1.2 var(--font-geist-sans, sans-serif); letter-spacing: 0.02em; text-transform: uppercase; }"
+    },
+    {
+      "name": "Label",
+      "kind": "custom",
+      "description": "Small uppercase metadata tag with the square accent dot.",
+      "html": "<p class=\"ds-label\"><span class=\"ds-label-dot\"></span>001 · Backend Developer</p>",
+      "css": ".ds-label { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; color: var(--muted-foreground, #a7abb3); font: 500 0.75rem/1.2 var(--font-geist-sans, sans-serif); letter-spacing: 0.02em; text-transform: uppercase; } .ds-label-dot { width: 0.375rem; height: 0.375rem; flex-shrink: 0; background: var(--signal, #0088f2); }"
+    },
+    {
+      "name": "Text Link",
+      "kind": "custom",
+      "description": "A link that is only text: no underline at rest, a 1px line that springs out from the left on hover or focus and slips away to the right.",
+      "html": "<a class=\"ds-link\" href=\"#\"><span class=\"ds-link-label\">GitHub</span><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"square\"><path d=\"M7 17 17 7M8 7h9v9\"/></svg></a>",
+      "css": ".ds-link { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; color: var(--foreground, #f6f7f9); text-decoration: none; font: 500 0.75rem/1.2 var(--font-geist-sans, sans-serif); letter-spacing: 0.02em; text-transform: uppercase; } .ds-link-label { position: relative; } .ds-link-label::after { content: \"\"; position: absolute; left: 0; right: 0; bottom: -0.25em; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform 0.25s ease-in; } .ds-link:hover .ds-link-label::after, .ds-link:focus-visible .ds-link-label::after, .ds-link:active .ds-link-label::after { transform: scaleX(1); transform-origin: left; transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1); } .ds-link:focus-visible { outline: 2px solid var(--signal, #0088f2); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { .ds-link-label::after { transition: none !important; } }"
+    },
+    {
+      "name": "Section Title",
+      "kind": "custom",
+      "refersTo": "title",
+      "description": "Two-tone section title: the lead in Paper Ink, the rest in Dim Title.",
+      "html": "<h2 class=\"ds-title\">One stack for <span class=\"ds-title-dim\">the whole product.</span></h2>",
+      "css": ".ds-title { margin: 0; max-width: 48rem; color: var(--foreground, #f6f7f9); font-family: var(--font-archivo, sans-serif); font-size: clamp(1.75rem, 3.6vw, 3rem); font-weight: 600; line-height: 1; letter-spacing: -0.04em; text-transform: uppercase; text-wrap: balance; } .ds-title-dim { color: var(--subtle, #767a83); }"
+    },
+    {
+      "name": "Stat Tile",
+      "kind": "card",
+      "refersTo": "stat-tile",
+      "description": "Big figure, what it counts, one line of context.",
+      "html": "<div class=\"ds-stat\"><div class=\"ds-stat-fig\">5+</div><div><p class=\"ds-stat-label\"><span class=\"ds-stat-dot\"></span>Projects</p><span class=\"ds-stat-note\">Client and product work shipped.</span></div></div>",
+      "css": ".ds-stat { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1rem; padding: 1.25rem; background: var(--card, #161921); color: var(--foreground, #f6f7f9); } .ds-stat-fig { font-family: var(--font-archivo, sans-serif); font-size: 3rem; font-weight: 600; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; } .ds-stat-label { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; font: 500 0.75rem/1.2 var(--font-geist-sans, sans-serif); letter-spacing: 0.02em; text-transform: uppercase; } .ds-stat-dot { width: 0.375rem; height: 0.375rem; background: var(--signal, #0088f2); } .ds-stat-note { display: block; margin-top: 0.5rem; color: var(--muted-foreground, #a7abb3); font: 400 0.875rem/1.375 var(--font-geist-sans, sans-serif); }"
+    },
+    {
+      "name": "Picture Card",
+      "kind": "card",
+      "refersTo": "picture-card",
+      "description": "Framed cover with a caption bar and one line of description; the whole card is one link.",
+      "html": "<a class=\"ds-pcard\" href=\"#\"><div class=\"ds-pcard-cover\"><span class=\"ds-pcard-word\">E-COMMERCE</span></div><div class=\"ds-pcard-cap\"><span class=\"ds-pcard-name\"><span class=\"ds-pcard-dot\"></span>E-commerce Platform</span><span class=\"ds-pcard-role\">/Backend</span></div><p class=\"ds-pcard-text\">One line describing what was built.</p></a>",
+      "css": ".ds-pcard { display: block; max-width: 22rem; padding: 0.5rem; background: var(--card, #161921); color: var(--foreground, #f6f7f9); text-decoration: none; box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.45); transition: box-shadow 500ms; } .ds-pcard:hover { box-shadow: 0 28px 50px -24px rgb(0 0 0 / 0.55); } .ds-pcard:focus-visible { outline: 2px solid var(--signal, #0088f2); outline-offset: 4px; } .ds-pcard:active { box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.45); } .ds-pcard-cover { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--field-bright, #1d222a); color: #fff; } .ds-pcard-word { position: absolute; left: 6%; bottom: 6%; font-family: var(--font-archivo, sans-serif); font-weight: 900; font-stretch: 125%; font-size: 1.75rem; line-height: 0.88; letter-spacing: -0.03em; } .ds-pcard-cap { display: flex; justify-content: space-between; gap: 0.75rem; margin-top: 0.5rem; padding: 0.625rem 0.75rem; background: var(--muted, #252931); font: 500 0.75rem/1.2 var(--font-geist-sans, sans-serif); letter-spacing: 0.02em; text-transform: uppercase; } .ds-pcard-name { display: flex; align-items: flex-start; gap: 0.5rem; } .ds-pcard-dot { width: 0.375rem; height: 0.375rem; margin-top: 0.3em; flex-shrink: 0; background: var(--signal, #0088f2); } .ds-pcard-role { color: var(--muted-foreground, #a7abb3); } .ds-pcard-text { margin: 0; padding: 0.75rem 0.25rem 0.25rem; color: var(--muted-foreground, #a7abb3); font: 400 0.875rem/1.625 var(--font-geist-sans, sans-serif); }"
+    },
+    {
+      "name": "Header Bar",
+      "kind": "nav",
+      "refersTo": "header-bar",
+      "description": "Fixed bar: the name and a two-bar menu trigger, nothing between them. Hides on scroll down, returns on scroll up on the ground at 90%.",
+      "html": "<header class=\"ds-bar\"><a class=\"ds-bar-name\" href=\"#\">Nguyen The Vu</a><button class=\"ds-bar-menu\" aria-label=\"Open menu\"><span></span><span></span></button></header>",
+      "css": ".ds-bar { display: flex; align-items: center; gap: 1.5rem; height: 5rem; padding: 0 2rem; background: color-mix(in oklab, var(--background, #090b10) 90%, transparent); color: var(--foreground, #f6f7f9); } .ds-bar-name { color: inherit; text-decoration: none; font-family: var(--font-archivo, sans-serif); font-size: 1.125rem; font-weight: 800; letter-spacing: -0.025em; } .ds-bar-name:focus-visible, .ds-bar-menu:focus-visible { outline: 2px solid var(--signal, #0088f2); outline-offset: 2px; } .ds-bar-menu { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 0.375rem; width: 2.75rem; height: 2.75rem; margin-left: auto; padding: 0; background: none; border: 0; cursor: pointer; } .ds-bar-menu span { display: block; width: 2.25rem; height: 2px; background: #fff; transition: width 300ms; } .ds-bar-menu:hover span:first-child, .ds-bar-menu:active span:first-child { width: 1.5rem; }"
+    },
+    {
+      "name": "Menu Row",
+      "kind": "nav",
+      "refersTo": "display",
+      "description": "A page link in the full-screen menu: display type, hairline under it, a plus that turns on hover.",
+      "html": "<a class=\"ds-menu-row\" href=\"#\">Projects<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"><path d=\"M5 12h14M12 5v14\"/></svg></a>",
+      "css": ".ds-menu-row { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1rem 0; border-bottom: 1px solid var(--border, #272b34); color: var(--foreground, #f6f7f9); text-decoration: none; font-family: var(--font-archivo, sans-serif); font-weight: 900; font-stretch: 125%; font-size: clamp(2.5rem, 9vw, 5.5rem); line-height: 0.88; letter-spacing: -0.03em; text-transform: uppercase; transition: color 150ms; } .ds-menu-row:hover, .ds-menu-row:active, .ds-menu-row[aria-current=\"page\"] { color: var(--signal, #0088f2); } .ds-menu-row:focus-visible { outline: 2px solid var(--signal, #0088f2); outline-offset: 2px; } .ds-menu-row svg { flex-shrink: 0; transition: transform 300ms; } .ds-menu-row:hover svg { transform: rotate(90deg); }"
+    },
+    {
+      "name": "Staff Badge",
+      "kind": "custom",
+      "refersTo": "staff-badge",
+      "description": "Home hero signature: a Paper Ink card on a two-band blue lanyard, linking to About.",
+      "html": "<div class=\"ds-badge\"><svg class=\"ds-badge-strap\" viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\"><polygon points=\"58,0 70,0 55,100 47,100\" fill=\"#0066b6\"/><polygon points=\"30,0 42,0 53,100 45,100\" fill=\"#0088f2\"/></svg><span class=\"ds-badge-clip\"></span><a class=\"ds-badge-card\" href=\"#\"><span class=\"ds-badge-photo\"></span><span class=\"ds-badge-name\">Nguyen The Vu</span><span class=\"ds-badge-title\"><span class=\"ds-badge-dot\"></span>Software Engineer</span></a></div>",
+      "css": ".ds-badge { width: 11rem; transform-origin: 50% 0; transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); } .ds-badge:hover { transform: rotate(2deg); } .ds-badge-strap { display: block; width: 100%; height: calc(5rem + 13svh); } .ds-badge-clip { display: block; width: 1.75rem; height: 1.25rem; margin: 0 auto -0.5rem; border: 3px solid #d4d4d4; } .ds-badge-card { display: block; padding: 1rem 0.5rem 0.5rem; background: var(--foreground, #f6f7f9); color: var(--background, #090b10); text-decoration: none; box-shadow: 0 24px 50px -20px rgb(0 0 0 / 0.7); } .ds-badge-card:focus-visible { outline: 2px solid #fff; outline-offset: 4px; } .ds-badge-card:active { opacity: 0.9; } .ds-badge-photo { display: block; aspect-ratio: 4 / 5; background: var(--muted, #252931); } .ds-badge-name { display: block; padding: 0.75rem 0.25rem 0; font-family: var(--font-archivo, sans-serif); font-size: 0.875rem; font-weight: 800; line-height: 1.25; letter-spacing: -0.025em; text-transform: uppercase; } .ds-badge-title { display: flex; align-items: center; gap: 0.375rem; padding: 0.375rem 0.25rem 0.25rem; font: 500 0.625rem/1.2 var(--font-geist-sans, sans-serif); letter-spacing: 0.02em; text-transform: uppercase; } .ds-badge-dot { width: 0.375rem; height: 0.375rem; background: var(--signal, #0088f2); }"
+    },
+    {
+      "name": "Field",
+      "kind": "custom",
+      "description": "The gradient surface of the hero and the closing call to action, with thin grid lines and plus marks.",
+      "html": "<div class=\"ds-field\"><span class=\"ds-field-plus\" style=\"left:33.33%;top:50%\"></span><span class=\"ds-field-plus\" style=\"left:66.66%;top:50%\"></span><p class=\"ds-field-text\">Let's build something.</p></div>",
+      "css": ".ds-field { position: relative; overflow: hidden; padding: 4rem 2rem; color: #fff; background: linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.18)) 0 50% / 100% 1px no-repeat, linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.18)) 33.33% 0 / 1px 100% no-repeat, linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.18)) 66.66% 0 / 1px 100% no-repeat, linear-gradient(90deg, var(--field, #0d0f15), var(--field-bright, #1d222a)); } .ds-field-plus { position: absolute; width: 9px; height: 9px; margin: -4px 0 0 -4px; opacity: 0.75; background: linear-gradient(#fff, #fff) center / 9px 1px no-repeat, linear-gradient(#fff, #fff) center / 1px 9px no-repeat; } .ds-field-text { position: relative; margin: 0; font-family: var(--font-archivo, sans-serif); font-weight: 900; font-stretch: 125%; font-size: clamp(2.5rem, 8vw, 6rem); line-height: 0.88; letter-spacing: -0.03em; text-transform: uppercase; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Name Poster",
+    "overview": "The site is a poster that carries a person's name. Colour is the category standard on purpose: a near-black graphite ground on every page and one blue accent, the palette a developer's portfolio is expected to wear. The layout and the type do the work of being remembered: a pixel-art developer at a laptop, drawn in code, standing on a drawn field; the name set in wide black capitals; a thin grid with plus marks where its lines cross the page column.\n\nEverything is square and flat. Depth comes from four close graphite steps (ground, field, tile, tag) and not from rounded cards, glass or glow. The accent is a mark, never a surface for words: a dot, an arrow square, a lanyard, a focus ring, a hover tint on a title.\n\nMotion is an entrance grammar, not decoration. Above the fold, CSS-only rises and letter blur-ins play without JavaScript, and the hero's figure is put together pixel by pixel once per page load, then types and looks around. Below the fold, blocks arrive on a timed transition each time they return to the screen, and section titles arrive word by word. Without JavaScript or with reduced motion, everything is simply visible.",
+    "keyCharacteristics": [
+      "Dark on every page; one theme, no switch.",
+      "One accent (`signal-blue`), used as a mark and never behind text.",
+      "Heavy uppercase Archivo for names and titles; Geist for everything read.",
+      "Square corners everywhere (radius token is 0).",
+      "A full-bleed field with a thin grid and plus marks owns the hero and the closing call to action.",
+      "The hero's figure is pixel art drawn in code, with a palette of its own; the owner's photo is on the badge.",
+      "Numbers and tags in small uppercase labels with a square accent dot."
+    ],
+    "rules": [
+      {
+        "name": "The Mark, Not Surface Rule",
+        "body": "Signal Blue never sits behind words: white on it is 3.6:1. It carries an icon (the arrow, the download mark) or nothing. Words may turn blue on the ground only at title size, as a hover or current state.",
+        "section": "colors"
+      },
+      {
+        "name": "The Four Steps Rule",
+        "body": "Surfaces climb in order: ground, field, tile, tag. A tag sits on a tile, a tile on the ground. Nothing skips a step and nothing uses a fifth grey.",
+        "section": "colors"
+      },
+      {
+        "name": "The Large-Only Rule",
+        "body": "Dim Title is for display and title sizes. Running text that needs to recede uses Quiet Ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two-Tone Rule",
+        "body": "A section title is one sentence in two tones: the lead in Paper Ink, the rest in Dim Title. The split follows the sense of the sentence, never the line break.",
+        "section": "typography"
+      },
+      {
+        "name": "The Names Are Archivo Rule",
+        "body": "Archivo sets names of things (people, pages, sections, projects, companies, groups) and figures. Anything a recruiter reads as a sentence is Geist. The CV page is the exception: it is read from top to bottom, so its entry headings stay in Geist.",
+        "section": "typography"
+      },
+      {
+        "name": "The Objects Only Rule",
+        "body": "A shadow belongs to a thing you could pick up (a picture card, a badge, a dragged chip). Tiles, tags, buttons and bars are printed on the page and cast nothing.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Pixel Rule",
+        "body": "The hero's figure is drawn in code on a 64 x 64 grid (`src/lib/pixel-dev.ts`), painted on a canvas scaled by whole device pixels so every cell stays a crisp square. Its palette is its own: skin, hoodie and laptop tones appear nowhere else, and its rim light and the laptop's mark use Signal Blue. It is an original drawing, not a picture of the owner: his photo is on the badge.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep every page on Graphite Ground (`oklch(0.15 0.012 264)`) and reserve the field for the hero and the closing call to action.",
+      "Do use Signal Blue as a mark: the 6px dot, the 2rem arrow square, the 2px button edge, the focus ring, a title's hover tint.",
+      "Do keep corners square: the radius token stays at 0.",
+      "Do set names and titles in uppercase Archivo (900 at width 125% for display, 600 for titles) and everything read in Geist.",
+      "Do end a button in the arrow square, and keep one Paper Ink primary button per band.",
+      "Do give a text link the spring underline (`.spring-underline` on a span around its label).",
+      "Do keep the header bar to the name and the menu button; page links belong to the menu and the footer.",
+      "Do put text and tiles in the 90rem column and let the field and its grid run edge to edge.",
+      "Do keep content visible without JavaScript and static under `prefers-reduced-motion`; put `.reveal` on item-sized blocks and never nest it.",
+      "Do keep white text at 4.5:1 or better anywhere on the field."
+    ],
+    "donts": [
+      "Don't set words on Signal Blue: white on it is 3.6:1.",
+      "Don't use Dim Title (`oklch(0.58 0.014 264)`) for running text; it is for display and title sizes.",
+      "Don't add a second accent or a light band; the site has one theme and no switch.",
+      "Don't round corners, add glass or blur panels, or put a shadow on a tile, tag, button or bar.",
+      "Don't use `hover:underline` on a text link; the line springs.",
+      "Don't scale the pixel figure with CSS to a size that is not a whole number of device pixels per cell: the squares turn uneven.",
+      "Don't replay the figure's intro on a return to Home; it plays once per page load.",
+      "Don't use the figure's colours anywhere else, or put the owner's photo in the figure's place.",
+      "Don't scrub entrances with the scroll, or transition `filter` on touch devices.",
+      "Don't show product screenshots: the work is under NDA, so covers are illustrative stock photos or the typographic poster.",
+      "Don't borrow the reference template's images, copy or wordmark, or anything from lenis.dev, eduardbodak.com or barox.dev/cv beyond their level of finish."
+    ]
+  }
+}

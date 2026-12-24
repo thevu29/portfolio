@@ -1,22 +1,12 @@
-import Image from "next/image";
-import type { ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import type { Profile } from "@/content/cv";
+import { CV_PDF_FILENAME, CV_PDF_PATH, type Profile } from "@/content/cv";
+import { HOME_COPY, type Stat } from "@/content/pages";
 import { STAGGER } from "@/lib/motion";
-import { Badge } from "@/components/ui/badge";
-import { GitHubIcon, LinkedInIcon, MailIcon } from "./icons";
-
-export function PageContainer({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <main className={cn("mx-auto w-full max-w-5xl px-5 pb-24 sm:px-8", className)}>{children}</main>
-  );
-}
+import { BlurText } from "./blur-text";
+import { Counter } from "./counter";
+import { ArrowUpRightIcon, DownloadIcon } from "./icons";
+import { NavLink } from "./nav-link";
 
 interface RiseProps {
   children: ReactNode;
@@ -50,188 +40,262 @@ export function Reveal({ children, className }: { children: ReactNode; className
   return <div className={cn("reveal", className)}>{children}</div>;
 }
 
-interface PageHeaderProps {
-  eyebrow: string;
-  title: string;
-  description?: ReactNode;
-  children?: ReactNode;
+/** Small uppercase tag with the accent dot. */
+export function Label({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <p className={cn("type-label inline-flex items-center gap-2", className)}>
+      <span aria-hidden="true" className="bg-signal size-1.5 shrink-0" />
+      {children}
+    </p>
+  );
 }
 
-/** Centered page title used inside HeroFrame on inner pages. */
-export function PageHeader({ eyebrow, title, description, children }: PageHeaderProps) {
+interface SectionTitleProps {
+  /** Heading id, for the section's aria-labelledby. */
+  id: string;
+  /** First half, in ink. */
+  lead: string;
+  /** Second half, in the dim tone. */
+  dim?: string;
+  /** Tag shown in the left gutter on wide screens. */
+  label?: string;
+  as?: "h2" | "h3";
+  className?: string;
+}
+
+/**
+ * Two-tone section title. Its words reveal one after another when it scrolls
+ * into view (.reveal-words in globals.css); --i is each word's place in line.
+ */
+export function SectionTitle({
+  id,
+  lead,
+  dim,
+  label,
+  as: Heading = "h2",
+  className,
+}: SectionTitleProps) {
+  const words = [
+    ...lead.split(" ").map((text) => ({ text, dim: false })),
+    ...(dim ? dim.split(" ").map((text) => ({ text, dim: true })) : []),
+  ];
   return (
-    <div className="mx-auto max-w-2xl text-center">
-      <Rise>
-        <p className="text-muted-foreground font-mono text-xs tracking-widest uppercase">
-          {eyebrow}
-        </p>
-      </Rise>
-      <Rise step={1}>
-        <h1 className="mt-4 text-4xl font-medium tracking-tight text-balance sm:text-6xl">
-          {title}
+    <div className={cn("grid gap-x-8 md:grid-cols-[9rem_1fr]", className)}>
+      {/* Beside the title, never stacked above it: hidden where there is no gutter. */}
+      <div className="hidden pt-2 md:block">{label && <Label>{label}</Label>}</div>
+      <Heading id={id} className="reveal reveal-words type-title max-w-3xl text-balance">
+        {words.map((word, i) => (
+          <Fragment key={i}>
+            <span
+              className={cn("word", word.dim && "text-subtle")}
+              style={{ "--i": i } as CSSProperties}
+            >
+              {word.text}
+            </span>
+            {i < words.length - 1 && " "}
+          </Fragment>
+        ))}
+      </Heading>
+    </div>
+  );
+}
+
+interface ArrowButtonProps {
+  href: string;
+  children: ReactNode;
+  /** File name to save as; makes the link a download. */
+  download?: string;
+  className?: string;
+}
+
+/**
+ * The site's button: a label that ends in an accent square holding an arrow
+ * (a download mark for a download). Internal pages slide (NavLink); web links
+ * open in a new tab; mailto and downloads stay in the tab.
+ */
+export function ArrowButton({ href, children, download, className }: ArrowButtonProps) {
+  const classes = cn(
+    "group/arrow type-label bg-muted text-foreground border-signal hover:bg-foreground hover:text-background inline-flex h-11 items-center justify-between gap-6 border-l-2 pr-1.5 pl-4 transition-colors duration-300",
+    className,
+  );
+  const content = (
+    <>
+      {children}
+      <span className="bg-signal flex size-8 shrink-0 items-center justify-center overflow-hidden text-white">
+        {download ? (
+          <DownloadIcon aria-hidden="true" />
+        ) : (
+          <ArrowUpRightIcon
+            aria-hidden="true"
+            className="transition-transform duration-300 group-hover/arrow:translate-x-0.5 group-hover/arrow:-translate-y-0.5 motion-reduce:transition-none"
+          />
+        )}
+      </span>
+    </>
+  );
+
+  if (href.startsWith("/") && !download) {
+    return (
+      <NavLink href={href} className={classes}>
+        {content}
+      </NavLink>
+    );
+  }
+  const external = /^https?:/.test(href);
+  return (
+    <a
+      href={href}
+      download={download}
+      className={classes}
+      {...(external && { target: "_blank", rel: "noopener noreferrer" })}
+    >
+      {content}
+    </a>
+  );
+}
+
+/**
+ * The field: hero, closing call to action. Carries the thin grid
+ * (.field-grid in globals.css): its lines run edge to edge, its plus marks
+ * sit where they cross on the page column.
+ */
+export function Field({
+  children,
+  className,
+  frame = false,
+}: {
+  children: ReactNode;
+  className?: string;
+  /** Outer lines and plus marks only: for a field whose text spans the grid. */
+  frame?: boolean;
+}) {
+  return (
+    <div data-field className={cn("field relative isolate overflow-hidden", className)}>
+      <div
+        aria-hidden="true"
+        className={cn(
+          "field-grid pointer-events-none absolute inset-0 -z-10",
+          frame && "field-grid-frame",
+        )}
+      >
+        {Array.from({ length: 25 }, (_, i) => (
+          <i key={i} />
+        ))}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+interface PageTitleProps {
+  title: string;
+  /** Shown as "©2026". */
+  year: number;
+  description?: ReactNode;
+}
+
+/** Header of an inner page: the giant title, the year, an optional line under it. */
+export function PageTitle({ title, year, description }: PageTitleProps) {
+  return (
+    <header className="wrap pt-36 pb-12 md:pt-44">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <h1 className="type-display text-[clamp(2.75rem,11.5vw,9rem)]">
+          <BlurText text={title} />
         </h1>
-      </Rise>
+        <Rise step={3}>
+          <p className="type-label text-muted-foreground pb-2">©{year}</p>
+        </Rise>
+      </div>
       {description && (
-        <Rise step={2}>
-          <p className="text-muted-foreground mx-auto mt-5 max-w-xl leading-relaxed text-pretty">
+        <Rise step={4}>
+          <p className="text-muted-foreground mt-8 max-w-2xl text-lg leading-relaxed text-pretty">
             {description}
           </p>
         </Rise>
       )}
-      {children && <Rise step={3}>{children}</Rise>}
-    </div>
+    </header>
   );
 }
 
-interface SectionProps {
-  index: string;
-  title: string;
-  children: ReactNode;
-  id?: string;
-  className?: string;
-}
-
-/** Section with a mono "01 — Title" label, the site's structural motif. */
-export function Section({ index, title, children, id, className }: SectionProps) {
-  const headingId = `${id ?? title.toLowerCase().replace(/\W+/g, "-")}-heading`;
+/** The numbers block (Home, About): big figure, what it counts, one line of context. */
+export function StatList({ stats, className }: { stats: readonly Stat[]; className?: string }) {
   return (
-    <section id={id} aria-labelledby={headingId} className={cn("mt-24 first:mt-0", className)}>
-      <h2
-        id={headingId}
-        className="reveal text-muted-foreground mb-6 font-mono text-xs tracking-wide uppercase"
-      >
-        <span className="text-subtle">{index}</span> — {title}
-      </h2>
-      {children}
-    </section>
+    <dl className={cn("grid gap-3", className)}>
+      {stats.map((stat) => (
+        <div key={stat.label} className="reveal bg-card grid grid-cols-[6.5rem_1fr] gap-4 p-5">
+          <dt>
+            <Label>{stat.label}</Label>
+            <span className="text-muted-foreground mt-2 block text-sm leading-snug">
+              {stat.note}
+            </span>
+          </dt>
+          {/* The figure reads first on screen; the term still comes first in the markup. */}
+          <dd className="font-heading order-first text-5xl leading-none font-semibold tracking-[-0.04em]">
+            <Counter value={stat.value} decimals={stat.decimals} />
+            {stat.suffix}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
-interface SectionHeadingProps {
-  eyebrow: string;
-  title: string;
-  description?: string;
-  id: string;
-}
-
-/** Large centered heading that opens a home-page section. */
-export function SectionHeading({ eyebrow, title, description, id }: SectionHeadingProps) {
+/**
+ * Closing call to action on the field: the ways to reach me. `id` names its
+ * heading and must differ per page: the router keeps the previous page in the
+ * document, hidden, so a shared id would be there twice.
+ */
+export function ContactCta({ id, profile }: { id: string; profile: Profile }) {
   return (
-    <div className="reveal mx-auto mb-12 max-w-xl text-center">
-      <p className="text-muted-foreground font-mono text-xs tracking-widest uppercase">{eyebrow}</p>
-      <h2 id={id} className="mt-3 text-3xl font-medium tracking-tight text-balance sm:text-5xl">
-        {title}
-      </h2>
-      {description && (
-        <p className="text-muted-foreground mt-4 leading-relaxed text-pretty">{description}</p>
-      )}
-    </div>
+    <Field frame>
+      <section aria-labelledby={id} className="wrap py-24 md:py-32">
+        <h2 id={id} className="reveal type-display max-w-4xl text-[clamp(2.5rem,8vw,6rem)]">
+          {HOME_COPY.contact.title}
+        </h2>
+        <p className="reveal mt-8 max-w-md text-lg leading-relaxed text-pretty">
+          {HOME_COPY.contact.text}
+        </p>
+        {/* One primary action (email), the CV beside it, the profiles as plain links. */}
+        <div className="reveal mt-10 flex flex-wrap items-center gap-3">
+          <ArrowButton
+            href={`mailto:${profile.email}`}
+            className="bg-foreground text-background hover:bg-background hover:text-foreground"
+          >
+            Email me
+          </ArrowButton>
+          <ArrowButton href={CV_PDF_PATH} download={CV_PDF_FILENAME}>
+            Download CV
+          </ArrowButton>
+          {[
+            ["GitHub", profile.github],
+            ["LinkedIn", profile.linkedin],
+          ].map(([label, href]) => (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="type-label inline-flex h-11 items-center gap-1.5 px-3"
+            >
+              <span className="spring-underline">{label}</span>
+              <ArrowUpRightIcon aria-hidden="true" />
+            </a>
+          ))}
+        </div>
+      </section>
+    </Field>
   );
 }
 
-/** Outer rounded container for list rows ("card in card"). */
-export function Panel({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("bg-card rounded-3xl border p-2", className)}>{children}</div>;
-}
-
-/** A row inside a Panel. */
-export function PanelRow({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div
-      className={cn(
-        "bg-background/60 hover:bg-muted/60 rounded-2xl px-4 py-3.5 transition-colors",
-        className,
-      )}
-    >
-      {children}
-    </div>
-  );
-}
-
-/** Small outline chips with brand icons. */
+/** Small square tags listing a stack. */
 export function TechChips({ items, label }: { items: string[]; label?: string }) {
   return (
     <ul aria-label={label ?? "Tech stack"} className="flex flex-wrap gap-1.5">
       {items.map((item) => (
-        <li key={item}>
-          <Badge
-            variant="outline"
-            className="text-muted-foreground h-6 px-2.5 font-mono text-[11px] font-normal"
-          >
-            {item}
-          </Badge>
+        <li key={item} className="type-label bg-muted px-2.5 py-1.5">
+          {item}
         </li>
       ))}
-    </ul>
-  );
-}
-
-function initials(name: string): string {
-  const parts = name.split(/\s+/);
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
-
-export function Avatar({
-  profile,
-  size = 64,
-  className,
-}: {
-  profile: Profile;
-  size?: number;
-  className?: string;
-}) {
-  if (profile.avatar) {
-    return (
-      <Image
-        src={profile.avatar}
-        alt={profile.name}
-        width={size}
-        height={size}
-        quality={90}
-        priority
-        className={cn("rounded-full border object-cover", className)}
-      />
-    );
-  }
-  return (
-    <div
-      role="img"
-      aria-label={profile.name}
-      style={{ width: size, height: size, fontSize: size * 0.28 }}
-      className={cn(
-        "bg-card text-muted-foreground flex items-center justify-center rounded-full border font-mono",
-        className,
-      )}
-    >
-      {initials(profile.name)}
-    </div>
-  );
-}
-
-const linkClass =
-  "inline-flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground";
-
-export function ContactLinks({ profile, className }: { profile: Profile; className?: string }) {
-  return (
-    <ul className={cn("flex flex-wrap items-center gap-x-5 gap-y-2 text-sm", className)}>
-      <li>
-        <a href={`mailto:${profile.email}`} className={linkClass}>
-          <MailIcon />
-          {profile.email}
-        </a>
-      </li>
-      <li>
-        <a href={profile.github} target="_blank" rel="noopener noreferrer" className={linkClass}>
-          <GitHubIcon />
-          GitHub
-        </a>
-      </li>
-      <li>
-        <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className={linkClass}>
-          <LinkedInIcon />
-          LinkedIn
-        </a>
-      </li>
     </ul>
   );
 }

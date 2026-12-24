@@ -1,17 +1,30 @@
-import { ArrowUpRightIcon } from "lucide-react";
 import { formatPeriod, type Project } from "@/content/cv";
 import { cn } from "@/lib/utils";
 import { NavLink } from "./nav-link";
-import { TechChips } from "./primitives";
+import { Label, TechChips } from "./primitives";
 import { ProjectCover } from "./project-cover";
 
 export const projectAnchor = (slug: string): string => `/projects#${slug}`;
 
-const card =
-  "group bg-card hover:border-subtle/50 rounded-3xl border p-2.5 transition-colors duration-300";
+interface ProjectLinkCardProps {
+  project: Project;
+  /** Position in the project list: picks the cover's ground. */
+  index?: number;
+  /** Aspect ratio of the cover. */
+  coverClassName?: string;
+  className?: string;
+}
 
-/** Home-page card: the whole card links to the project on /projects. */
-export function ProjectLinkCard({ project }: { project: Project }) {
+/**
+ * Picture card with a caption bar: the whole card links to the project on
+ * /projects. The caption shows the name and the first word of the role.
+ */
+export function ProjectLinkCard({
+  project,
+  index,
+  coverClassName,
+  className,
+}: ProjectLinkCardProps) {
   // Name the link by its title, not the whole card's text.
   const summaryId = `${project.slug}-summary`;
   return (
@@ -19,64 +32,72 @@ export function ProjectLinkCard({ project }: { project: Project }) {
       href={projectAnchor(project.slug)}
       aria-label={project.name}
       aria-describedby={summaryId}
-      className={cn(card, "flex h-full flex-col focus-visible:outline-offset-4")}
+      className={cn(
+        "group bg-card block p-2 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.45)] transition-shadow duration-500 hover:shadow-[0_28px_50px_-24px_rgb(0_0_0/0.55)] focus-visible:outline-offset-4",
+        className,
+      )}
     >
-      <div className="flex items-center gap-2.5 px-2.5 pt-1.5 pb-3">
-        <h3 className="text-sm font-medium">{project.name}</h3>
-        <span className="text-subtle ml-auto font-mono text-[11px]">
-          {formatPeriod(project.period)}
+      <ProjectCover project={project} index={index} className={coverClassName} />
+      <div className="bg-muted text-foreground mt-2 flex items-start justify-between gap-3 px-3 py-2.5">
+        <h3 className="type-label flex min-w-0 items-start gap-2">
+          <span aria-hidden="true" className="bg-signal mt-[0.3em] size-1.5 shrink-0" />
+          {project.name}
+        </h3>
+        <span className="type-label text-muted-foreground shrink-0">
+          /{project.role.split(" ")[0]}
         </span>
       </div>
-      <ProjectCover project={project} />
-      <div className="flex flex-1 flex-col px-2.5 pt-4 pb-2">
-        <p id={summaryId} className="text-[15px] leading-snug font-medium text-balance">
-          {project.description}
-        </p>
-        <p className="text-muted-foreground mt-2 font-mono text-xs">{project.role}</p>
-        <span className="text-muted-foreground group-hover:text-foreground mt-auto inline-flex items-center gap-1 pt-4 text-sm transition-colors">
-          View details
-          <ArrowUpRightIcon
-            aria-hidden="true"
-            className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-          />
-        </span>
-      </div>
+      <p id={summaryId} className="text-muted-foreground px-1 pt-3 pb-1 text-sm leading-relaxed">
+        {project.description}
+      </p>
     </NavLink>
   );
 }
 
-/** Projects-page card: one per row, cover beside the full details. */
-export function ProjectCard({ project }: { project: Project }) {
+interface ProjectCardProps {
+  project: Project;
+  /** Position in the project list: the card's number and its cover's ground. */
+  index?: number;
+}
+
+/**
+ * Projects-page card: name, numbered role line and cover on the left, the full details on
+ * the right. Anchor jumps and the sticky column stop below the header bar
+ * (5rem; it returns on any upward scroll). Only the left column is sticky: a whole card taller than the
+ * screen would hide its own last lines.
+ */
+export function ProjectCard({ project, index = 0 }: ProjectCardProps) {
   const headingId = `${project.slug}-heading`;
   return (
     <article
       id={project.slug}
       aria-labelledby={headingId}
-      className={cn(card, "grid scroll-mt-28 gap-6 md:grid-cols-[1fr_1.1fr] md:p-3")}
+      className="group bg-card grid scroll-mt-24 gap-x-12 gap-y-8 p-5 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:p-8"
     >
       <div className="md:sticky md:top-24 md:self-start">
-        <ProjectCover project={project} />
+        <h2
+          id={headingId}
+          className="type-title group-hover:text-signal text-balance transition-colors duration-300"
+        >
+          {project.name}
+        </h2>
+        <Label className="text-muted-foreground mt-4">
+          {String(index + 1).padStart(3, "0")} · {project.role} · {formatPeriod(project.period)}
+        </Label>
+        <ProjectCover project={project} index={index} className="mt-6 aspect-[4/3]" />
       </div>
-      <div className="px-2.5 pb-3 md:px-2 md:py-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 id={headingId} className="text-2xl font-medium tracking-tight">
-            {project.name}
-          </h2>
-          <p className="text-subtle font-mono text-xs">{formatPeriod(project.period)}</p>
-        </div>
-        <p className="text-muted-foreground mt-1 font-mono text-xs">{project.role}</p>
-        <p className="mt-5 leading-relaxed text-pretty">{project.description}</p>
-        <ul className="text-muted-foreground mt-4 space-y-2.5 text-sm leading-relaxed">
+      <div>
+        <p className="font-heading text-xl leading-snug font-medium tracking-tight text-pretty">
+          {project.description}
+        </p>
+        <ul className="text-muted-foreground mt-6 max-w-[65ch] space-y-3 leading-relaxed">
           {project.bullets.map((bullet) => (
-            <li
-              key={bullet}
-              className="before:text-subtle relative pl-4 before:absolute before:left-0 before:content-['–']"
-            >
+            <li key={bullet} className="border-t pt-3">
               {bullet}
             </li>
           ))}
         </ul>
-        <div className="mt-6">
+        <div className="mt-8">
           <TechChips items={project.stack} label={`${project.name} tech stack`} />
         </div>
       </div>
