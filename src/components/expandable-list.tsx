@@ -19,7 +19,7 @@ export function ExpandableList({
 }: ExpandableListProps) {
   return (
     <Collapsible>
-      <CollapsibleTrigger className="group/trigger text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm transition-colors">
+      <CollapsibleTrigger className="group/trigger text-muted-foreground hover:text-foreground inline-flex min-h-9 items-center gap-1 text-sm transition-colors">
         <span className="group-data-[panel-open]/trigger:hidden">{showLabel}</span>
         <span className="hidden group-data-[panel-open]/trigger:inline">{hideLabel}</span>
         <ChevronDownIcon
@@ -35,7 +35,7 @@ export function ExpandableList({
           {items.map((item) => (
             <li
               key={item}
-              className="before:text-subtle relative mt-2 pl-4 before:absolute before:left-0 before:content-['–'] first:mt-3"
+              className="before:text-muted-foreground relative mt-2 pl-4 before:absolute before:left-0 before:content-['–'] first:mt-3"
             >
               {item}
             </li>

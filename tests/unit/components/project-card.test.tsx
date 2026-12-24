@@ -65,6 +65,25 @@ describe("ProjectLinkCard (home page)", () => {
     render(<ProjectLinkCard project={project} />);
     expect(screen.queryByText(project.bullets[0])).not.toBeInTheDocument();
   });
+
+  it("captions the card with the first word of the role", () => {
+    render(<ProjectLinkCard project={project} />);
+    expect(screen.getByRole("link")).toHaveTextContent("/Full-Stack");
+  });
+
+  it("uses the project photo as a decorative cover when there is one", () => {
+    const { container } = render(<ProjectLinkCard project={{ ...project, image: "/cover.png" }} />);
+    const photo = container.querySelector("img");
+    expect(photo?.getAttribute("src")).toContain("cover.png");
+    expect(photo).toHaveAttribute("alt", "");
+    expect(screen.getByRole("link")).toHaveAccessibleName(project.name);
+  });
+
+  it("falls back to the typographic cover without a photo", () => {
+    const { container } = render(<ProjectLinkCard project={{ ...project, image: undefined }} />);
+    expect(container.querySelector("img")).toBeNull();
+    expect(screen.getByRole("link")).toHaveTextContent("Insurance");
+  });
 });
 
 describe("projectAnchor", () => {

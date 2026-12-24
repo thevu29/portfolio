@@ -290,49 +290,57 @@ export function StackPhysics({ items }: { items: TechIconData[] }) {
   const reset = useCallback(() => setGeneration((g) => g + 1), []);
 
   return (
-    <div className="border-border bg-card relative overflow-hidden rounded-3xl border">
-      <ul className="sr-only">
-        {items.map((tech) => (
-          <li key={tech.title}>{tech.title}</li>
-        ))}
-      </ul>
-      {mode === "physics" && (
-        <button
-          type="button"
-          onClick={reset}
-          aria-label="Drop the stack again"
-          className="border-border bg-background/70 text-muted-foreground hover:text-foreground absolute top-4 right-4 z-10 inline-flex size-10 items-center justify-center rounded-2xl border backdrop-blur transition-colors"
-        >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
+    <>
+      <div className="border-border bg-card relative overflow-hidden border">
+        <ul className="sr-only">
+          {items.map((tech) => (
+            <li key={tech.title}>{tech.title}</li>
+          ))}
+        </ul>
+        {mode === "physics" && (
+          <button
+            type="button"
+            onClick={reset}
+            aria-label="Drop the stack again"
+            className="border-border bg-background text-muted-foreground hover:text-foreground absolute top-4 right-4 z-10 inline-flex size-11 items-center justify-center border transition-colors"
           >
-            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-            <path d="M3 3v5h5" />
-          </svg>
-        </button>
-      )}
-      <div
-        ref={boxRef}
-        aria-hidden="true"
-        data-stack-mode={mode}
-        className={
-          mode === "physics"
-            ? "relative h-[320px] cursor-grab active:cursor-grabbing sm:h-[360px] [&>[data-chip]]:absolute [&>[data-chip]]:top-0 [&>[data-chip]]:left-0 [&>[data-chip]]:will-change-transform"
-            : "flex flex-wrap content-end justify-center gap-2 p-6 sm:min-h-[240px]"
-        }
-      >
-        {items.map((tech) => (
-          <Chip key={`${tech.title}-${generation}`} tech={tech} />
-        ))}
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+        )}
+        <div
+          ref={boxRef}
+          aria-hidden="true"
+          data-stack-mode={mode}
+          className={
+            mode === "physics"
+              ? "relative h-[320px] cursor-grab active:cursor-grabbing sm:h-[360px] [&>[data-chip]]:absolute [&>[data-chip]]:top-0 [&>[data-chip]]:left-0 [&>[data-chip]]:will-change-transform"
+              : "flex flex-wrap content-end justify-center gap-2 p-6 sm:min-h-[240px]"
+          }
+        >
+          {items.map((tech) => (
+            <Chip key={`${tech.title}-${generation}`} tech={tech} />
+          ))}
+        </div>
       </div>
-    </div>
+      {/* Only with the physics it describes: the static list has nothing to drag and no button. */}
+      {mode === "physics" && (
+        <p className="text-muted-foreground mt-3 text-center text-sm">
+          Drag the chips around (press and hold on touch), or drop them again with the button.
+        </p>
+      )}
+    </>
   );
 }

@@ -1,6 +1,6 @@
 # Portfolio — Nguyen The Vu
 
-Personal portfolio (Home, Projects, About, CV) with a downloadable PDF CV generated from the same data as the site. Built with Next.js 16, Tailwind CSS v4, Motion and react-pdf.
+Personal portfolio (Home, Projects, About, CV) with a downloadable PDF CV generated from the same data as the site. Built with Next.js 16, Tailwind CSS v4 and react-pdf.
 
 ## Develop
 

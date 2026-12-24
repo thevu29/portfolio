@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { cv } from "@/content/cv";
+import { Archivo, Geist } from "next/font/google";
+import { cv, CV_PDF_FILENAME, CV_PDF_PATH } from "@/content/cv";
 import { SITE_DESCRIPTION as description } from "@/content/pages";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
-import { MotionProvider, ScrollReveal } from "@/components/reveal";
+import { ScrollReveal } from "@/components/reveal";
 import { SmoothScroll } from "@/components/smooth-scroll";
-import { SpotlightBackground } from "@/components/spotlight";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { metadataBaseUrl, siteUrl } from "@/lib/site";
-import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// Display face. The width axis gives the wide black caps of names and page titles.
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
 
 const { profile } = cv;
 
@@ -46,55 +45,32 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-theme="dark"
-      suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+      className={`${geistSans.variable} ${archivo.variable} antialiased`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-      </head>
       <body className="flex min-h-dvh flex-col font-sans">
         <a
           href="#content"
-          className="bg-foreground text-background sr-only z-[60] rounded-md px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+          className="bg-foreground text-background sr-only z-[60] px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
         >
           Skip to content
         </a>
-        <SpotlightBackground />
         <SmoothScroll>
-          <MotionProvider>
-            <TooltipProvider delay={200}>
-              <SiteNav />
-              <ScrollReveal />
-              <div id="content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
-                {children}
-              </div>
-            </TooltipProvider>
-          </MotionProvider>
+          <SiteNav
+            name={profile.name}
+            email={profile.email}
+            location={profile.location}
+            links={[
+              { label: "GitHub", href: profile.github },
+              { label: "LinkedIn", href: profile.linkedin },
+            ]}
+            cvPdf={{ href: CV_PDF_PATH, filename: CV_PDF_FILENAME }}
+          />
+          <ScrollReveal />
+          <div id="content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+            {children}
+          </div>
         </SmoothScroll>
-        <footer className="text-subtle mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 border-t px-5 py-8 font-mono text-xs sm:px-8">
-          <span>© {profile.name}</span>
-          <nav aria-label="Contact" className="flex gap-5">
-            <a href={`mailto:${profile.email}`} className="hover:text-foreground transition-colors">
-              Email
-            </a>
-            <a
-              href={profile.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-foreground transition-colors"
-            >
-              GitHub
-            </a>
-            <a
-              href={profile.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-foreground transition-colors"
-            >
-              LinkedIn
-            </a>
-          </nav>
-        </footer>
+        <SiteFooter />
         <script
           type="application/ld+json"
           // Escape "<" so no value can close the script tag.

@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { cv } from "@/content/cv";
-import { PROJECTS_COPY } from "@/content/pages";
-import { HeroFrame } from "@/components/hero-frame";
-import { PageContainer, PageHeader, Reveal } from "@/components/primitives";
+import { COPYRIGHT_YEAR, PROJECTS_COPY } from "@/content/pages";
+import { ContactCta, PageTitle, Reveal } from "@/components/primitives";
 import { ProjectCard } from "@/components/project-card";
-import { SpotlightCard } from "@/components/spotlight";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -14,25 +12,20 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   return (
-    <>
-      <HeroFrame>
-        <PageHeader
-          eyebrow="Projects"
-          title={PROJECTS_COPY.title}
-          description={PROJECTS_COPY.description}
-        />
-      </HeroFrame>
-      <PageContainer className="mt-8">
-        <div className="space-y-6">
-          {cv.projects.map((project) => (
-            <Reveal key={project.slug}>
-              <SpotlightCard>
-                <ProjectCard project={project} />
-              </SpotlightCard>
-            </Reveal>
-          ))}
-        </div>
-      </PageContainer>
-    </>
+    <main>
+      <PageTitle
+        title="Projects"
+        year={COPYRIGHT_YEAR}
+        description={`${PROJECTS_COPY.description} ${PROJECTS_COPY.photoNote}`}
+      />
+      <div className="wrap space-y-5 pb-24 md:pb-32">
+        {cv.projects.map((project, i) => (
+          <Reveal key={project.slug}>
+            <ProjectCard project={project} index={i} />
+          </Reveal>
+        ))}
+      </div>
+      <ContactCta id="projects-contact" profile={cv.profile} />
+    </main>
   );
 }

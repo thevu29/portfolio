@@ -31,7 +31,11 @@ export type Project = {
   description: string;
   bullets: string[];
   stack: string[];
-  /** Optional cover screenshot under /public; falls back to a typographic cover. */
+  /**
+   * Optional cover photo under /public; falls back to a typographic cover.
+   * The work is under NDA, so these are illustrative stock photos, never
+   * screenshots of the product.
+   */
   image?: string;
 };
 
@@ -170,6 +174,8 @@ export const cv: Cv = {
   projects: [
     {
       slug: "ecommerce",
+      // Photo by Nik on Unsplash (Unsplash License): https://unsplash.com/photos/ysXdmOB38V0
+      image: "/projects/ecommerce.jpg",
       name: "E-commerce Platform",
       role: "Full-Stack Developer",
       period: { start: "10/2026", end: PRESENT },
@@ -198,6 +204,8 @@ export const cv: Cv = {
     },
     {
       slug: "insurance-real-estate",
+      // Photo by Luke van Zyl on Unsplash (Unsplash License): https://unsplash.com/photos/koH7IVuwRLw
+      image: "/projects/insurance-real-estate.jpg",
       name: "Insurance & Real Estate Platforms",
       role: "Full-Stack Developer",
       period: { start: "03/2026", end: PRESENT },
@@ -233,6 +241,8 @@ export const cv: Cv = {
     },
     {
       slug: "wms",
+      // Photo by Diosming on Unsplash (Unsplash License): https://unsplash.com/photos/Np2H-wRj1FA
+      image: "/projects/wms.jpg",
       name: "Warehouse Management System",
       role: "Full-Stack Developer",
       period: { start: "12/2025", end: "02/2026" },
@@ -248,6 +258,8 @@ export const cv: Cv = {
     },
     {
       slug: "dating-app",
+      // Photo by Tamara Parrott on Unsplash (Unsplash License): https://unsplash.com/photos/HOBrotoR6Ck
+      image: "/projects/dating-app.jpg",
       name: "Dating Application",
       role: "Backend Developer",
       period: { start: "06/2025", end: "10/2025" },

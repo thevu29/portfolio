@@ -3,33 +3,34 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { cv } from "@/content/cv";
 
-// Link preview (Facebook, LinkedIn, Slack, X…): the site's dark hero —
-// rounded frame, rays, grid — with the name and the portrait card.
+// Link preview (Facebook, LinkedIn, Slack, X…): the home hero in small, the
+// graphite field with its grid, the name and the role.
 
 export const alt = `${cv.profile.name} — ${cv.profile.title}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-// Dark theme tokens from globals.css.
+// sRGB values of --field, --field-bright and the field's line from globals.css
+// (next/og does not resolve CSS variables or oklch()).
 const color = {
-  background: "#0a0a0a",
-  card: "#111113",
-  foreground: "#ededed",
-  muted: "#a1a1aa",
-  subtle: "#71717a",
-  border: "#27272a",
-  signal: "#4ade80",
+  field: "#0d0f15",
+  fieldBright: "#1d222a",
+  line: "rgba(255,255,255,0.18)",
+  text: "#ffffff",
+  quiet: "rgba(255,255,255,0.78)",
+  chip: "#090b10",
 };
 
 const STACK = ["React", "Next.js", "NestJS", "PostgreSQL", "Redis"];
+const GRID_LINES = [0, 1, 2, 3];
 
 const asset = (...path: string[]) => readFile(join(process.cwd(), ...path));
 
 export default async function OpengraphImage() {
   const { profile } = cv;
-  const [medium, mono, avatar] = await Promise.all([
+  // The site's display face ships as WOFF2 only, which next/og cannot read: Geist stands in.
+  const [medium, avatar] = await Promise.all([
     asset("assets/fonts/Geist-Medium.ttf"),
-    asset("assets/fonts/GeistMono-Regular.ttf"),
     profile.avatar ? asset("public", profile.avatar) : undefined,
   ]);
 
@@ -39,119 +40,86 @@ export default async function OpengraphImage() {
         width: "100%",
         height: "100%",
         display: "flex",
-        padding: 24,
-        background: color.background,
-        color: color.foreground,
+        position: "relative",
+        padding: 64,
+        background: `linear-gradient(90deg, ${color.field}, ${color.fieldBright})`,
+        color: color.text,
         fontFamily: "Geist",
       }}
     >
+      {GRID_LINES.map((i) => (
+        <div
+          key={`v${i}`}
+          style={{
+            position: "absolute",
+            top: 64,
+            bottom: 64,
+            left: 64 + (i * (size.width - 128)) / 3,
+            width: 1,
+            background: color.line,
+          }}
+        />
+      ))}
+      {GRID_LINES.map((i) => (
+        <div
+          key={`h${i}`}
+          style={{
+            position: "absolute",
+            left: 64,
+            right: 64,
+            top: 64 + (i * (size.height - 128)) / 3,
+            height: 1,
+            background: color.line,
+          }}
+        />
+      ))}
+
       <div
         style={{
           flex: 1,
           display: "flex",
-          alignItems: "center",
-          padding: "0 64px",
-          borderRadius: 40,
-          border: `1px solid ${color.border}`,
-          backgroundColor: color.background,
-          backgroundImage: [
-            "radial-gradient(ellipse 70% 60% at 50% 0%, rgba(255,255,255,0.13), rgba(255,255,255,0) 70%)",
-            "linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px)",
-            "linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)",
-          ].join(", "),
-          backgroundSize: "100% 100%, 48px 48px, 48px 48px",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          padding: 28,
         }}
       >
-        <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              fontFamily: "Geist Mono",
-              fontSize: 20,
-              letterSpacing: 4,
-              color: color.subtle,
-            }}
-          >
-            <div
-              style={{
-                width: 10,
-                height: 10,
-                borderRadius: 999,
-                background: color.signal,
-                marginRight: 14,
-              }}
-            />
-            PORTFOLIO
-          </div>
-          <div style={{ marginTop: 28, fontSize: 80, letterSpacing: -3, lineHeight: 1 }}>
-            {profile.name}
-          </div>
-          <div style={{ marginTop: 18, fontSize: 36, color: color.muted }}>{profile.title}</div>
-          <div
-            style={{
-              marginTop: 44,
-              fontFamily: "Geist Mono",
-              fontSize: 20,
-              color: color.subtle,
-            }}
-          >
-            {STACK.join("  ·  ")}
-          </div>
-          <div
-            style={{ marginTop: 12, fontFamily: "Geist Mono", fontSize: 20, color: color.muted }}
-          >
-            {profile.email}
-          </div>
+        <div style={{ display: "flex", fontSize: 22, letterSpacing: 1, color: color.quiet }}>
+          {STACK.join("  /  ").toUpperCase()}
         </div>
 
-        {avatar && (
-          <div
-            style={{
-              position: "relative",
-              display: "flex",
-              padding: 10,
-              marginLeft: 48,
-              borderRadius: 36,
-              border: `1px solid ${color.border}`,
-              background: color.card,
-              transform: "rotate(2deg)",
-              boxShadow: "0 30px 60px rgba(0,0,0,0.5)",
-            }}
-          >
-            <img
-              src={`data:image/png;base64,${avatar.toString("base64")}`}
-              width={340}
-              height={340}
-              alt=""
-              style={{ borderRadius: 28, objectFit: "cover" }}
-            />
+        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <div style={{ display: "flex", fontSize: 30, color: color.quiet }}>{profile.title}</div>
             <div
               style={{
-                position: "absolute",
-                right: 24,
-                bottom: 22,
-                padding: "6px 12px",
-                borderRadius: 999,
-                background: "rgba(10,10,10,0.7)",
-                fontFamily: "Geist Mono",
-                fontSize: 14,
-                letterSpacing: 3,
-                color: "rgba(255,255,255,0.8)",
+                display: "flex",
+                marginTop: 12,
+                fontSize: 104,
+                letterSpacing: -5,
+                lineHeight: 0.95,
               }}
             >
-              {profile.location.toUpperCase()}
+              {profile.name.toUpperCase()}
             </div>
           </div>
-        )}
+
+          {avatar && (
+            <div style={{ display: "flex", padding: 10, background: color.chip }}>
+              <img
+                src={`data:image/png;base64,${avatar.toString("base64")}`}
+                width={180}
+                height={180}
+                alt=""
+                style={{ objectFit: "cover" }}
+              />
+            </div>
+          )}
+        </div>
       </div>
     </div>,
     {
       ...size,
-      fonts: [
-        { name: "Geist", data: medium, weight: 500, style: "normal" },
-        { name: "Geist Mono", data: mono, weight: 400, style: "normal" },
-      ],
+      fonts: [{ name: "Geist", data: medium, weight: 500, style: "normal" }],
     },
   );
 }

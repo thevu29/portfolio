@@ -1,21 +1,20 @@
-import Link from "next/link";
-import { ArrowRightIcon } from "@/components/icons";
-import { PageContainer } from "@/components/primitives";
+import { COPYRIGHT_YEAR } from "@/content/pages";
+import { ArrowButton, PageTitle } from "@/components/primitives";
 
 export default function NotFound() {
   return (
-    <PageContainer className="pt-36">
-      <p className="text-subtle font-mono text-xs">404</p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight">Page not found</h1>
-      <p className="text-muted-foreground mt-4">
-        That route doesn&apos;t exist. It may have moved.
-      </p>
-      <Link
-        href="/"
-        className="text-muted-foreground hover:text-foreground mt-8 inline-flex items-center gap-1.5 text-sm transition-colors"
-      >
-        Back home <ArrowRightIcon />
-      </Link>
-    </PageContainer>
+    <main>
+      <PageTitle
+        title="404"
+        year={COPYRIGHT_YEAR}
+        description="That route doesn't exist. It may have moved."
+      />
+      <div className="wrap pb-32">
+        <h2 className="type-title">Page not found</h2>
+        <div className="mt-8">
+          <ArrowButton href="/">Back home</ArrowButton>
+        </div>
+      </div>
+    </main>
   );
 }
